@@ -17,6 +17,10 @@ PACKS = {
 PACK_ORDER = list(PACKS)
 OTHER = {"name": "other", "colour": "#7B8794", "tint": "#EEF1F4"}
 INK, MUTED, LINE = "#1f2933", "#52606d", "#9aa5b1"
+# Inter is bundled in rootgap/static/fonts (SIL Open Font License 1.1); the rest is the fallback when it cannot load.
+FONT_STACK = 'Inter, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
+MONO_STACK = 'ui-monospace, "Cascadia Mono", Consolas, monospace'
+SVG_FONT = html.escape(FONT_STACK, quote=True)
 
 
 def esc(v):
@@ -68,7 +72,7 @@ def _text(x, y, lines, size=13, weight=400, fill=INK, anchor="start", gap=None):
 
 # ------------------------------------------------------------------ 1. evidence path diagram
 
-ANS_W, MIS_W, SK_W, GAP, NODE_H, ROW_GAP, HEAD = 176, 214, 156, 58, 68, 22, 40
+ANS_W, MIS_W, SK_W, GAP, NODE_H, ROW_GAP, HEAD = 176, 214, 156, 72, 68, 22, 40
 
 
 def path_svg(group_id, details, names, root):
@@ -84,7 +88,7 @@ def path_svg(group_id, details, names, root):
     height = HEAD + len(details) * (NODE_H + ROW_GAP)
     mk = f"ah-{esc(group_id)}"
     out = [f'<svg class="paths" role="img" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
-           f'style="max-width:100%;height:auto" aria-labelledby="t-{mk}" font-family="system-ui,Segoe UI,Arial,sans-serif">',
+           f'style="max-width:100%;height:auto" aria-labelledby="t-{mk}" font-family="{SVG_FONT}">',
            f'<title id="t-{mk}">Evidence paths down to the root skill {esc(names.get(root, root))} ({esc(root)})</title>',
            f'<defs><marker id="{mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">'
            f'<path d="M0,0 L10,5 L0,10 z" fill="{INK}"/></marker></defs>',
@@ -199,7 +203,7 @@ def map_svg(skills, requires, counts, class_name, link_ids=()):
             xy[s] = (2 + lv * (M_W + M_COL), M_TOP + off + i * (M_H + M_ROW))
     top = max(counts.values(), default=0)
     out = [f'<svg class="map" role="img" viewBox="0 0 {width} {height:.0f}" width="{width}" height="{height:.0f}" '
-           f'style="max-width:100%;height:auto" font-family="system-ui,Segoe UI,Arial,sans-serif" '
+           f'style="max-width:100%;height:auto" font-family="{SVG_FONT}" '
            f'aria-label="Skill map for class {esc(class_name)}: earlier skills on the left">']
     for a, b in sorted(edges):
         (ax, ay), (bx, by) = xy[a], xy[b]
@@ -222,7 +226,7 @@ def map_svg(skills, requires, counts, class_name, link_ids=()):
                 f'<rect x="{x}" y="{y:.1f}" width="{M_W}" height="{M_H}" rx="7" fill="{fill}" stroke="{p["colour"]}" stroke-width="1.5"/>'
                 f'<rect x="{x}" y="{y:.1f}" width="8" height="{M_H}" rx="3" fill="{p["colour"]}"/>'
                 + _text(x + 13, y + 16, [f"{s} {p['name']}"], 12, 700, ink)
-                + _text(x + 13, y + 32, wrap(info["name"], 21, 2), 11, 400, ink, gap=13)
+                + _text(x + 13, y + 32, wrap(info["name"], 20, 2), 11, 400, ink, gap=13)
                 + f'<circle cx="{x + M_W - 15}" cy="{y + 13:.1f}" r="10" fill="{"#fff" if n else "none"}" '
                 f'stroke="{INK if n else LINE}" stroke-width="1"/>'
                 + _text(x + M_W - 15, y + 17, [str(n)], 11, 700, INK if n else MUTED, "middle")

@@ -45,5 +45,8 @@ for t in 8 38 57 76 93; do ffmpeg -ss $t -i out/rootgap-demo.mp4 -frames:v 1 fra
 - Sound: `scripts/make-ambient.py` synthesizes slow sine-wave chords (no recorded or downloaded music, no voice), peak
   -6 dBFS and mean about -20 dB, fade in 2 s, fade out 3 s: a low bed plus a warm pad at 200-2000 Hz with a slow pulse,
   so it is heard on phone speakers. Remotion mixes it into the MP4 as AAC; `npm run render` then runs `check_audio.py`.
+- Font: Inter (SIL Open Font License 1.1), the same local file as the web page. `extract-data.mjs` copies
+  `../rootgap/static/fonts/inter-latin-wght-normal.woff2` to `public/fonts/`, and `src/Video.tsx` loads it with
+  `FontFace` before any frame is drawn (no network).
 - Scene 2 makes no policy claim: "A score hides why. Teachers need to see which earlier skill is missing."
 - The repo link shown at the end is https://github.com/alfanditora/root-gap-finder (set in `scripts/extract-data.mjs`).

@@ -80,3 +80,11 @@ but no teacher has reviewed the items or the misconception names.
 - **Cross-pack links:** some wrong options reveal a misconception from an earlier pack (for example the trig option
   5 pi/180 reveals M14, "divides only the numerator when simplifying"). `rootgap check --pack` checks that every such
   misconception exists in a pack named in `depends_on.txt`.
+
+## 4. Font
+
+- **Inter** (The Inter Project Authors, https://github.com/rsms/inter), **SIL Open Font License 1.1**. We use one file,
+  `rootgap/static/fonts/inter-latin-wght-normal.woff2` (variable weight, latin subset), copied from the npm package
+  `@fontsource-variable/inter` version 5.3.1. Its licence file, which we read (SIL Open Font License Version 1.1,
+  26 February 2007), is kept unchanged at `rootgap/static/fonts/LICENSE`. The web page serves the file itself
+  (`/static/fonts/...`), and the demo video loads a copy from `video/public/fonts/`; nothing is fetched from a font CDN.

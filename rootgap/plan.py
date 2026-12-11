@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from . import db as rdb
 from .diagnose import LIKELY, WEAKER, Diagnoser
 from .report import format_followup
-from .visual import legend_html, path_svg
+from .visual import FONT_STACK, legend_html, path_svg
 
 REFORM_LINE = ("These groups come from one quiz. Re-form them as skills improve: re-test after reteaching "
                "and move each student on when the skill is secure.")
@@ -183,8 +183,8 @@ def esc(v):
     return html.escape(str(v), quote=True)
 
 
-PRINT_CSS = """
-body{font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif;color:#1f2933;margin:1.5rem auto;max-width:56rem;padding:0 1rem}
+PRINT_CSS = ("""
+body{font-size:15px;line-height:1.45;font-family:FONTSTACK;color:#1f2933;margin:1.5rem auto;max-width:56rem;padding:0 1rem}
 h1{font-size:1.5rem;margin:0 0 .25rem}h2{font-size:1.15rem;margin:1.5rem 0 .4rem}
 .group{border:1px solid #d9e2ec;border-left:6px solid #0b6e4f;border-radius:8px;padding:.6rem .9rem;margin:.7rem 0;break-inside:avoid}
 .group h2{margin-top:.2rem}tr{break-inside:avoid}thead{display:table-header-group}.cp{display:inline-block;border:1px solid #d9e2ec;border-radius:999px;padding:0 .55rem;font-size:.85rem;color:#52606d}
@@ -192,7 +192,7 @@ h1{font-size:1.5rem;margin:0 0 .25rem}h2{font-size:1.15rem;margin:1.5rem 0 .4rem
 table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #d9e2ec;padding:.3rem .4rem;text-align:left;vertical-align:top}
 .note{background:#fff4d6;border:1px solid #f0d28a;border-radius:8px;padding:.5rem .75rem;margin:1rem 0}
 @media print{body{margin:0;max-width:none;font-size:12px}.noprint{display:none}a{color:inherit;text-decoration:none}}
-"""
+""").replace("FONTSTACK", FONT_STACK)
 
 
 def _chips(codes, link):

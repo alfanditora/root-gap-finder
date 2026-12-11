@@ -16,5 +16,8 @@ rootgap = "rootgap.cli:main"
 [tool.setuptools]
 packages = ["rootgap"]
 
+[tool.setuptools.package-data]
+rootgap = ["static/fonts/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

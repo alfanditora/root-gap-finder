@@ -1,7 +1,8 @@
 // Screenshots of the local web page for the README, the video and the visual check.
 // Needs `rootgap serve --db data/classes.rl --port 8765` running.
 //   node scripts/screens.mjs [baseUrl]
-// Also checks that no SVG text is cut off or overlapping and that no page scrolls sideways; it exits with 1 if one does.
+// Also checks that no SVG text or HTML label is cut off or overlapping, that Inter loaded from this server, that no
+// request leaves it, and that no page scrolls sideways; it exits with 1 if one does.
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync, readdirSync, unlinkSync } from "node:fs";
 
@@ -27,6 +28,12 @@ const checkSvg = (page, name) => page.evaluate((name) => {
           bad.push(`${name}: text "${t.textContent}" sticks out of its box`);
       }
     }
+    // Labels outside any box (for example "cross-pack") must not touch a box.
+    const rects = [...svg.querySelectorAll("rect")].map((r) => r.getBoundingClientRect());
+    for (const { t, r } of texts.filter(({ t }) => !t.closest("g")))
+      for (const b of rects)
+        if (Math.min(r.right, b.right) - Math.max(r.left, b.left) > -2 && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > -2)
+          bad.push(`${name}: label "${t.textContent}" touches a box`);
     for (let i = 0; i < texts.length; i++)
       for (let j = i + 1; j < texts.length; j++) {
         const a = texts[i].r, b = texts[j].r;
@@ -35,6 +42,13 @@ const checkSvg = (page, name) => page.evaluate((name) => {
         if (ox > 1 && oy > 2) bad.push(`${name}: "${texts[i].t.textContent}" overlaps "${texts[j].t.textContent}"`);
       }
   }
+  // HTML labels: summary strip, chips, pills, headings and nav must not overflow their own box.
+  for (const el of document.querySelectorAll(".summary span, .chip, .cp, .kicker, .ask-label, nav a, h1, h2, .btn, button"))
+    if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2)
+      bad.push(`${name}: "${el.textContent.trim().slice(0, 40)}" overflows its box`);
+  // Inter must be the font in use (bundled file, loaded from this server).
+  if (!document.fonts.check("16px Inter") || ![...document.fonts].some((f) => f.family.replace(/"/g, "") === "Inter" && f.status === "loaded"))
+    bad.push(`${name}: Inter did not load`);
   if (document.documentElement.scrollWidth > innerWidth + 1) bad.push(`${name}: page scrolls sideways`);
   return bad;
 }, name);
@@ -42,7 +56,9 @@ const checkSvg = (page, name) => page.evaluate((name) => {
 const browser = await chromium.launch();
 const open = async (url, width = 1440, height = 900) => {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: SCALE });
+  page.on("request", (r) => { if (!r.url().startsWith(base)) problems.push(`${url}: outside request ${r.url()}`); });
   await page.goto(base + url, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
   return page;
 };
 

@@ -155,4 +155,9 @@ for (const f of ["plan-11A-full.png", "map-11A-1440.png", "how-relate-found-this
   if (!existsSync(src)) fail(`missing ${f}: run npm run screens first`);
   copyFileSync(src, new URL(f, pub));
 }
+// The same Inter file the web page uses (SIL Open Font License 1.1), loaded locally by the video: no network.
+mkdirSync(new URL("fonts/", pub), { recursive: true });
+const font = new URL("rootgap/static/fonts/inter-latin-wght-normal.woff2", repo);
+if (!existsSync(font)) fail("missing rootgap/static/fonts/inter-latin-wght-normal.woff2");
+copyFileSync(font, new URL("fonts/inter-latin-wght-normal.woff2", pub));
 console.log(JSON.stringify(data, null, 2));

@@ -5,6 +5,7 @@ It listens on 127.0.0.1 only. The handler logic lives in App.handle so tests can
 """
 import csv
 import html
+import os
 import re
 import io
 from dataclasses import dataclass, field
@@ -18,7 +19,7 @@ from .pack import CLASS_NAME, STUDENT_CODE, AnswerError, load_answers
 from .diagnose import QUERIES
 from .groups import class_codes
 from .plan import PACKS_LINE, build_plan, class_names, plan_body_html, plan_csv
-from .visual import legend_html, map_svg
+from .visual import FONT_STACK, MONO_STACK, legend_html, map_svg
 from .quiz import QuizError, add_quiz, format_coverage, parse_quiz, suggest
 from .retest import WORDS, _names, compare, sessions
 from .search import list_skills
@@ -26,7 +27,9 @@ from .report import STATUS_WORDS, group_evidence, source_note
 from .search import search, skill_context
 
 MAX_BODY = 1_000_000
-CSP = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'"
+CSP = "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; form-action 'self'; base-uri 'none'"
+FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "fonts")
+FONT_FILES = {"inter-latin-wght-normal.woff2": "font/woff2"}     # served at /static/fonts/<name>; nothing else is
 
 
 def esc(value):
@@ -41,11 +44,12 @@ class Response:
 
 
 CSS = """
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(/static/fonts/inter-latin-wght-normal.woff2) format('woff2')}
 :root{--ink:#1f2933;--muted:#52606d;--line:#d9e2ec;--bg:#f5f7fa;--card:#fff;--accent:#0b6e4f;--soft:#e3f4ec;
 --warn:#7a4f00;--warnbg:#fff4d6;--calm:#eef4fb;--calmline:#b9d0ea;--calmink:#1d4f7a;
 --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2rem;
 --t-sm:.875rem;--t-base:1rem;--t-md:1.125rem;--t-lg:1.375rem;--t-xl:1.75rem;--r:10px}
-*{box-sizing:border-box}body{margin:0;font:var(--t-base)/1.5 system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0;font-size:var(--t-base);line-height:1.5;font-family:FONTSTACK;color:var(--ink);background:var(--bg)}
 header{background:#fff;border-bottom:1px solid var(--line)}
 .wrap{max-width:76rem;margin:0 auto;padding:0 var(--s4)}.wrap.wide{max-width:120rem}
 header .wrap{display:flex;gap:var(--s5);align-items:center;flex-wrap:wrap;min-height:3.5rem}
@@ -65,7 +69,7 @@ table{border-collapse:collapse;width:100%;background:#fff}th,td{border-bottom:1p
 th{color:var(--muted);font-weight:600}ul{padding-left:1.2rem}li{margin:.15rem 0}
 a{color:#0a5d8f}label{font-weight:600}input[type=text],input[type=search],textarea,select{padding:.5rem;border:1px solid #9fb3c8;border-radius:6px;font:inherit;background:#fff}
 input[type=text],input[type=search],textarea{width:100%;max-width:34rem}
-textarea{max-width:100%;min-height:7rem;font-family:ui-monospace,Consolas,monospace}
+textarea{max-width:100%;min-height:7rem;font-family:MONOSTACK}
 button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.55rem 1rem;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
 .btn.secondary{background:#fff;color:var(--accent);border:2px solid var(--accent);padding:calc(.55rem - 2px) calc(1rem - 2px)}
 button:focus,input:focus,textarea:focus,select:focus,a:focus{outline:3px solid #7cc4ff;outline-offset:2px}
@@ -85,7 +89,7 @@ footer{color:var(--muted);font-size:var(--t-sm);padding:var(--s4) 0 var(--s6)}
 .group h2{margin-top:.2rem;margin-bottom:var(--s2)}.kicker{margin:var(--s2) 0 0;color:var(--muted);font-size:var(--t-sm);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .group h3{color:var(--ink)}.diagram{overflow-x:auto;margin:var(--s2) 0}.diagram svg{display:block}
 .chips{list-style:none;padding:0;margin:var(--s2) 0;display:flex;flex-wrap:wrap;gap:var(--s2)}
-.chip{margin:0;background:#f0f4f8;border:1px solid var(--line);border-radius:6px;padding:.1rem .55rem;font-weight:700;font-family:ui-monospace,Consolas,monospace;font-size:var(--t-sm)}
+.chip{margin:0;background:#f0f4f8;border:1px solid var(--line);border-radius:6px;padding:.1rem .55rem;font-weight:700;font-family:MONOSTACK;font-size:var(--t-sm)}
 .chip a{text-decoration:none}
 .legend{list-style:none;padding:0;margin:var(--s2) 0;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);font-size:var(--t-sm);color:var(--muted)}
 .legend li{display:flex;align-items:center;gap:.35rem;margin:0}.sw{display:inline-block;width:1.1rem;height:.9rem;border:2px solid;border-radius:3px}
@@ -106,7 +110,8 @@ tr{break-inside:avoid}thead{display:table-header-group}.codes{font-weight:700}.n
 @media print{header,footer,.noprint,.how,.picker,.links{display:none}body{background:#fff;font-size:12px}main{padding:0}.wrap{max-width:none}
 a{color:inherit;text-decoration:none}.group,.notsure,.intro{border-color:#999;margin:.6rem 0}.diagram{overflow:visible}
 details.pathlist>summary,details.nogap>summary{color:var(--ink)}}
-"""
+code,pre{font-family:MONOSTACK}
+""".replace("FONTSTACK", FONT_STACK).replace("MONOSTACK", MONO_STACK)
 
 
 def page(title, body, status=200, active=""):
@@ -142,9 +147,10 @@ def source_html(e):
     note = source_note(e)
     if not note:
         return ""
-    url = (re.findall(r"https?://[^\s,;]+", e.source_ref) or [""])[0]
-    link = f' <a href="{esc(url)}" rel="noopener noreferrer">link</a>' if url else ""
-    return f'<br><span class="muted">{esc(note)}{link}</span>'
+    # No outside links on the page: a DOI is shown as text ("doi:10..."), so the source stays checkable offline.
+    dois = re.findall(r"https?://(?:dx\.)?doi\.org/([^\s,;]+)", e.source_ref)
+    doi = f" doi:{esc(dois[0])}" if dois else ""
+    return f'<br><span class="muted">{esc(note)}{doi}</span>'
 
 
 def student_link(code):
@@ -163,6 +169,13 @@ class App:
     def __init__(self, db, session="default", store_name=":memory:"):
         self.db, self.session = db, session
         self.store_name = str(store_name).replace("\\", "/")
+
+    def font(self, name):
+        """The bundled Inter file, and nothing else: the name must be one of FONT_FILES (no paths)."""
+        if name not in FONT_FILES:
+            return error_page("No such page.", 404)
+        with open(os.path.join(FONT_DIR, name), "rb") as f:
+            return Response(200, f.read(), {"Content-Type": FONT_FILES[name], "Cache-Control": "max-age=86400"})
 
     def _pick_class(self, name):
         """(class name or None, error response or None). Empty name: 11A if the store has it, else the first class."""
@@ -214,6 +227,8 @@ class App:
                 return error_page("No such page.", 404)
             if method != "GET":
                 return error_page("Method not allowed.", 405)
+            if path.startswith("/static/fonts/"):
+                return self.font(path[len("/static/fonts/"):])
             if path == "/":
                 return self.home((query.get("class") or [""])[0])
             if path == "/map":

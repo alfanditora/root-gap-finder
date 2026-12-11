@@ -252,3 +252,11 @@ def test_readme_visual_explanation_section():
         assert words in part, words
     feats = t.split("Relate features we rely on", 1)[1].split("\n\n", 1)[0]
     assert "How Relate found this" in feats and "REQUIRES*0.." in feats
+
+
+def test_inter_font_is_credited():
+    used = read("README.md").split("## What we used", 1)[1].split("\n## ", 1)[0]
+    sources = read("docs/SOURCES.md")
+    for t in (used, sources):
+        assert "Inter" in t and "SIL Open Font License 1.1" in t and "rootgap/static/fonts/LICENSE" in t
+    assert os.path.isfile(os.path.join(ROOT, "rootgap", "static", "fonts", "LICENSE"))

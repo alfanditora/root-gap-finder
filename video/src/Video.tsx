@@ -1,7 +1,7 @@
 // Root Gap Finder demo: 1920x1080, 30 fps, 100 s, captions on screen, soft generated background sound (public/ambient.wav).
 // Every number and name comes from data.json, which scripts/extract-data.mjs reads from the repo.
 import React from "react";
-import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Easing, Img, Sequence, cancelRender, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from "remotion";
 import data from "./data.json";
 
 const FPS = 30;
@@ -11,7 +11,14 @@ const SCENES = [0, 10, 22, 40, 65, 80, 95, 100];
 export const TOTAL = s(SCENES[SCENES.length - 1]);
 
 const C = { bg: "#f6f8fa", ink: "#14212b", soft: "#4a5a68", green: "#0b6e4f", red: "#b42318", amber: "#fff4d6", line: "#d0d9e2", card: "#ffffff" };
-const FONT = "'Segoe UI', 'Noto Sans', Arial, sans-serif";
+// Inter, the same local file as the web page (public/fonts, copied by extract-data.mjs); frames wait until it is loaded.
+const FONT = `Inter, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+const MONO = `ui-monospace, "Cascadia Mono", Consolas, monospace`;
+const fontWait = delayRender("Loading Inter");
+new FontFace("Inter", `url(${staticFile("fonts/inter-latin-wght-normal.woff2")}) format("woff2")`, { weight: "100 900" })
+  .load()
+  .then((face) => { document.fonts.add(face); continueRender(fontWait); })
+  .catch((err) => cancelRender(err));
 
 const fadeInOut = (frame: number, len: number, edge = 12) =>
   interpolate(frame, [0, edge, len - edge, len], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -25,7 +32,7 @@ const Captions: React.FC<{ lines: [number, string][] }> = ({ lines }) => {
   if (!current) return null;
   return (
     <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 150, background: "rgba(20,33,43,0.92)", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 80px" }}>
-      <div style={{ color: "white", fontSize: 50, fontWeight: 600, textAlign: "center", lineHeight: 1.2, opacity: appear(f, s(current[0]), 8) }}>{current[1]}</div>
+      <div style={{ color: "white", fontSize: 44, fontWeight: 600, textAlign: "center", lineHeight: 1.2, opacity: appear(f, s(current[0]), 8) }}>{current[1]}</div>
     </div>
   );
 };
@@ -94,7 +101,7 @@ const Node: React.FC<NodeBox> = ({ x, y, w, label, title, sub, color, at }) => {
   const o = appear(f, s(at));
   return (
     <div style={{ position: "absolute", left: x, top: y, width: w, background: C.card, border: `4px solid ${color}`, borderRadius: 24, padding: "22px 30px", opacity: o, transform: `scale(${0.9 + 0.1 * o})` }}>
-      <div style={{ fontSize: 32, fontWeight: 700, color, fontFamily: "Consolas, monospace" }}>{label}</div>
+      <div style={{ fontSize: 32, fontWeight: 700, color, fontFamily: MONO }}>{label}</div>
       <div style={{ fontSize: 46, fontWeight: 700, lineHeight: 1.2, marginTop: 6 }}>{title}</div>
       {sub ? <div style={{ fontSize: 32, color: C.soft, marginTop: 8 }}>{sub}</div> : null}
     </div>
@@ -112,7 +119,7 @@ const Arrow: React.FC<{ x1: number; y1: number; x2: number; y2: number; at: numb
         </defs>
         <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={C.ink} strokeWidth={6} strokeDasharray={len} strokeDashoffset={len * (1 - p)} markerEnd={p > 0.95 ? `url(#h${at})` : undefined} />
       </svg>
-      <div style={{ position: "absolute", left: tx, top: ty, fontSize: 36, fontWeight: 700, fontFamily: "Consolas, monospace", opacity: p }}>{text}</div>
+      <div style={{ position: "absolute", left: tx, top: ty, fontSize: 30, fontWeight: 700, fontFamily: MONO, opacity: p }}>{text}</div>
     </>
   );
 };
@@ -154,11 +161,11 @@ const S3: React.FC<{ len: number }> = ({ len }) => {
     ]}>
       <div style={{ position: "absolute", left: 90, top: 40, width: 760, fontSize: 30, lineHeight: 1.3, color: C.soft, opacity: appear(f, s(0.2)) }}>{c.question.id} ({c.question.pack}): {c.question.text}</div>
       <Node x={90} y={250} w={760} color={C.red} at={0.35} label=":Option" title={`x = ${c.option.text}`} sub={`${c.option.id}, a wrong answer`} />
-      <Arrow x1={850} y1={330} x2={1050} y2={180} at={1.8} text="REVEALS" tx={870} ty={190} />
+      <Arrow x1={850} y1={330} x2={1050} y2={180} at={1.8} text="REVEALS" tx={850} ty={200} />
       <Node x={1060} y={40} w={780} color={C.red} at={2.1} label=":Misconception" title={c.misconception.text.replace(/ \(.*\)$/, "")} sub={`${c.misconception.id}, from the algebra pack`} />
       <Arrow x1={1450} y1={300} x2={1450} y2={430} at={3.9} text="HINDERS" tx={1470} ty={340} />
       <Node x={1060} y={440} w={780} color={C.green} at={4.2} label={`:Skill  (${c.skill.pack})`} title={`${c.skill.name} (${c.skill.id})`} sub={c.skill.anchor} />
-      <Arrow x1={1060} y1={600} x2={860} y2={600} at={5.7} text="REQUIRES" tx={880} ty={540} />
+      <Arrow x1={1060} y1={600} x2={860} y2={600} at={5.7} text="REQUIRES" tx={885} ty={545} />
       <Node x={90} y={500} w={760} color={C.green} at={6} label={`:Skill  (earlier, ${c.earlier.pack})`} title={`${c.earlier.name} (${c.earlier.id})`} sub={c.earlier.anchor} />
       <div style={{ position: "absolute", left: 90, top: 760, width: 760, fontSize: 40, fontWeight: 700, color: C.green, opacity: appear(f, s(7)) }}>
         Likely gap: reteach {c.earlier.id} first
@@ -242,7 +249,7 @@ const S5: React.FC<{ len: number }> = ({ len }) => {
 // ---------- 6. Honest numbers (both baseline tests, read from the README) ----------
 const S6: React.FC<{ len: number }> = ({ len }) => {
   const f = useCurrentFrame();
-  const cell = { fontSize: 36, padding: "10px 22px", whiteSpace: "nowrap" } as const;
+  const cell = { fontSize: 32, padding: "10px 18px", whiteSpace: "nowrap" } as const;
   const H = data.heldOut;
   const [F, P] = H;
   const rows: [string, string, string, string, string, number][] = H.flatMap((h, i) => [
@@ -302,7 +309,7 @@ const S7: React.FC<{ len: number }> = ({ len }) => {
       <div style={{ position: "absolute", top: 120, left: 120, right: 120, columnCount: 2, columnGap: 60, fontSize: 38, lineHeight: 1.5 }}>
         {data.features.map((x) => <div key={x} style={{ breakInside: "avoid" }}>- {/^[a-z]+[A-Z]/.test(x) ? x : x[0].toUpperCase() + x.slice(1)}</div>)}
       </div>
-      <div style={{ position: "absolute", top: 700, left: 120, fontSize: 60, fontWeight: 800, fontFamily: "Consolas, monospace", color: C.green, opacity: appear(f, s(0.5)) }}>{data.repoUrl}</div>
+      <div style={{ position: "absolute", top: 700, left: 120, fontSize: 60, fontWeight: 800, fontFamily: MONO, color: C.green, opacity: appear(f, s(0.5)) }}>{data.repoUrl}</div>
     </Scene>
   );
 };
