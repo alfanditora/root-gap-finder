@@ -116,31 +116,54 @@ const Arrow: React.FC<{ x1: number; y1: number; x2: number; y2: number; at: numb
     </>
   );
 };
+// Camera on a screenshot: keyframes [second, centre x, centre y (image px), zoom], eased; the image centre lands at (960, 465).
+type Cam = [number, number, number, number][];
+const useCam = (cam: Cam, offset = 0) => {
+  const f = useCurrentFrame();
+  const t = cam.map((c) => s(c[0] + offset));
+  const opts = { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) } as const;
+  return { cx: interpolate(f, t, cam.map((c) => c[1]), opts), cy: interpolate(f, t, cam.map((c) => c[2]), opts), z: interpolate(f, t, cam.map((c) => c[3]), opts) };
+};
+const Shot: React.FC<{ src: string; cx: number; cy: number; z: number; opacity?: number }> = ({ src, cx, cy, z, opacity = 1 }) => (
+  <div style={{ position: "absolute", inset: 0, overflow: "hidden", background: "#e9eef3", opacity }}>
+    <Img src={staticFile(src)} style={{ position: "absolute", left: 0, top: 0, transformOrigin: "0 0", transform: `translate(${960 - cx * z}px, ${465 - cy * z}px) scale(${z})`, boxShadow: "0 10px 60px rgba(0,0,0,0.25)" }} />
+  </div>
+);
+
+// The class skill map (real screenshot): slow zoom from the whole map towards the busy left side.
+const M = data.mapLayout;
+const MAP_AT = 9.5;
+const MAP_CAM: Cam = [
+  [0, (M.map.x + M.map.w / 2) * M.scale, (M.map.y + M.map.h / 2) * M.scale, 0.82],
+  [2, (M.map.x + M.map.w / 2) * M.scale, (M.map.y + M.map.h / 2) * M.scale, 0.84],
+  [8.5, (M.map.x + M.map.w * 0.3) * M.scale, (M.map.y + M.map.h * 0.62) * M.scale, 1.25],
+];
 const S3: React.FC<{ len: number }> = ({ len }) => {
   const f = useCurrentFrame();
   const c = data.chain;
+  const cam = useCam(MAP_CAM, MAP_AT);
+  const mapIn = interpolate(f, [s(MAP_AT), s(MAP_AT + 0.6)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <Scene len={len} captions={[
       [0, `A wrong trigonometry answer points to a misconception.`],
-      [4.5, `The misconception hurts an algebra skill.`],
-      [9, `That skill needs an earlier fraction-pack skill.`],
-      [13, `If the earlier skill is wrong too, reteach it first.`],
-      [15.5, `Six packs, one graph, in one file: ${c.store}`],
+      [2.1, `The misconception hurts an algebra skill.`],
+      [4.2, `That skill needs an earlier fraction-pack skill.`],
+      [6.6, `If the earlier skill is wrong too, reteach it first.`],
+      [MAP_AT, `Six packs, one graph, in one file: ${c.store}`],
+      [MAP_AT + 4, `Class skill map: a darker box means more students with that likely root.`],
     ]}>
-      <div style={{ position: "absolute", left: 90, top: 40, width: 760, fontSize: 30, lineHeight: 1.3, color: C.soft, opacity: appear(f, s(0.3)) }}>{c.question.id} ({c.question.pack}): {c.question.text}</div>
-      <Node x={90} y={250} w={760} color={C.red} at={0.6} label=":Option" title={`x = ${c.option.text}`} sub={`${c.option.id}, a wrong answer`} />
-      <Arrow x1={850} y1={330} x2={1050} y2={180} at={3} text="REVEALS" tx={870} ty={190} />
-      <Node x={1060} y={40} w={780} color={C.red} at={3.5} label=":Misconception" title={c.misconception.text.replace(/ \(.*\)$/, "")} sub={`${c.misconception.id}, from the algebra pack`} />
-      <Arrow x1={1450} y1={300} x2={1450} y2={430} at={6.5} text="HINDERS" tx={1470} ty={340} />
-      <Node x={1060} y={440} w={780} color={C.green} at={7} label={`:Skill  (${c.skill.pack})`} title={`${c.skill.name} (${c.skill.id})`} sub={c.skill.anchor} />
-      <Arrow x1={1060} y1={600} x2={860} y2={600} at={9.5} text="REQUIRES" tx={880} ty={540} />
-      <Node x={90} y={500} w={760} color={C.green} at={10} label={`:Skill  (earlier, ${c.earlier.pack})`} title={`${c.earlier.name} (${c.earlier.id})`} sub={c.earlier.anchor} />
-      <div style={{ position: "absolute", left: 90, top: 760, width: 760, fontSize: 40, fontWeight: 700, color: C.green, opacity: appear(f, s(13)) }}>
+      <div style={{ position: "absolute", left: 90, top: 40, width: 760, fontSize: 30, lineHeight: 1.3, color: C.soft, opacity: appear(f, s(0.2)) }}>{c.question.id} ({c.question.pack}): {c.question.text}</div>
+      <Node x={90} y={250} w={760} color={C.red} at={0.35} label=":Option" title={`x = ${c.option.text}`} sub={`${c.option.id}, a wrong answer`} />
+      <Arrow x1={850} y1={330} x2={1050} y2={180} at={1.8} text="REVEALS" tx={870} ty={190} />
+      <Node x={1060} y={40} w={780} color={C.red} at={2.1} label=":Misconception" title={c.misconception.text.replace(/ \(.*\)$/, "")} sub={`${c.misconception.id}, from the algebra pack`} />
+      <Arrow x1={1450} y1={300} x2={1450} y2={430} at={3.9} text="HINDERS" tx={1470} ty={340} />
+      <Node x={1060} y={440} w={780} color={C.green} at={4.2} label={`:Skill  (${c.skill.pack})`} title={`${c.skill.name} (${c.skill.id})`} sub={c.skill.anchor} />
+      <Arrow x1={1060} y1={600} x2={860} y2={600} at={5.7} text="REQUIRES" tx={880} ty={540} />
+      <Node x={90} y={500} w={760} color={C.green} at={6} label={`:Skill  (earlier, ${c.earlier.pack})`} title={`${c.earlier.name} (${c.earlier.id})`} sub={c.earlier.anchor} />
+      <div style={{ position: "absolute", left: 90, top: 760, width: 760, fontSize: 40, fontWeight: 700, color: C.green, opacity: appear(f, s(7)) }}>
         Likely gap: reteach {c.earlier.id} first
       </div>
-      <div style={{ position: "absolute", left: 1060, top: 740, fontSize: 40, fontFamily: "Consolas, monospace", background: C.amber, padding: "12px 24px", borderRadius: 12, opacity: appear(f, s(15.5)) }}>
-        {c.store}
-      </div>
+      {f >= s(MAP_AT) ? <Shot src="map-11A-1440.png" {...cam} opacity={mapIn} /> : null}
     </Scene>
   );
 };
@@ -149,36 +172,37 @@ const S3: React.FC<{ len: number }> = ({ len }) => {
 const L = data.layout;
 const k = L.scale;
 const center = (b: { x: number; y: number; w: number; h: number }, dx = 0) => ({ cx: (b.x + b.w / 2 + dx) * k, cy: (b.y + b.h / 2) * k });
-// Camera keyframes: [second, centre x, centre y (image px), zoom].
 const FP = L.focusPath as { x: number; y: number; w: number; h: number };
-const CAM: [number, number, number, number][] = [
+const HOW_AT = 19.5, HOW_END = 22.5;     // "How Relate found this" box on screen for 3 s
+const CAM: Cam = [
   [0, (L.page.w / 2) * k, (L.title.y + 250) * k, 0.62],
   [3, (L.page.w / 2) * k, (L.title.y + 250) * k, 0.66],
   [6, (L.page.w / 2) * k, center(L.group).cy, 0.75],
-  [9, center(L.groupTitle).cx, center(L.groupTitle).cy, 1.3],
-  [12, center(L.groupTitle).cx, center(L.groupTitle).cy, 1.35],
-  [15, center(FP).cx, center(FP).cy + 20 * k, 1.9],
-  [21, center(FP).cx, center(FP).cy + 20 * k, 2.0],
+  // The title row: keep its left edge on screen (at zoom 1.25 about 1000 CSS px of the page are visible).
+  [8.5, (L.group.x + 470) * k, center(L.groupTitle).cy + 30 * k, 1.2],
+  [10.5, (L.group.x + 470) * k, center(L.groupTitle).cy + 30 * k, 1.25],
+  [13, center(FP).cx, center(FP).cy, 1.45],
+  [19, center(FP).cx, center(FP).cy, 1.7],
   [23, (L.page.w / 2) * k, center(L.group).cy, 0.8],
   [25, (L.page.w / 2) * k, center(L.group).cy, 0.8],
 ];
 const S4: React.FC<{ len: number }> = ({ len }) => {
   const f = useCurrentFrame();
-  const t = CAM.map((c) => s(c[0]));
-  const opts = { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) } as const;
-  const cx = interpolate(f, t, CAM.map((c) => c[1]), opts);
-  const cy = interpolate(f, t, CAM.map((c) => c[2]), opts);
-  const z = interpolate(f, t, CAM.map((c) => c[3]), opts);
+  const { cx, cy, z } = useCam(CAM);
+  const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+  const how = interpolate(f, [s(HOW_AT), s(HOW_AT + 0.4), s(HOW_END - 0.4), s(HOW_END)], [0, 1, 1, 0], clamp);
   return (
     <Scene len={len} captions={[
       [0, `The real reteach plan for class ${data.grade11.className}: ${data.grade11.students} made-up Grade 11 students.`],
       [5.5, `Each group is named by a skill and its code: ${L.anchorText}.`],
-      [13, `Evidence path ${L.focusPathText}: trig, back to algebra, back to fractions.`],
-      [21.5, "Student codes only, never names."],
+      [12, `Evidence path ${L.focusPathText}: trig, back to algebra, back to fractions.`],
+      [HOW_AT, "How Relate found this: the real Cypher queries, with live store counts."],
+      [HOW_END + 0.3, "Student codes only, never names."],
     ]}>
-      <div style={{ position: "absolute", inset: 0, overflow: "hidden", background: "#e9eef3" }}>
-        <Img src={staticFile("plan-11A-full.png")} style={{ position: "absolute", left: 0, top: 0, transformOrigin: "0 0", transform: `translate(${960 - cx * z}px, ${465 - cy * z}px) scale(${z})`, boxShadow: "0 10px 60px rgba(0,0,0,0.25)" }} />
-        <div style={{ position: "absolute", left: 960 - (FP.w * k * z) / 2 - 16, top: 465 - 20 * k * z - (FP.h * k * z) / 2 - 10, width: FP.w * k * z + 32, height: FP.h * k * z + 20, border: `6px solid ${C.red}`, borderRadius: 14, opacity: interpolate(f, [s(15), s(16), s(21), s(22)], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }} />
+      <Shot src="plan-11A-full.png" cx={cx} cy={cy} z={z} />
+      <div style={{ position: "absolute", left: 960 - (FP.w * k * z) / 2 - 16, top: 465 - (FP.h * k * z) / 2 - 12, width: FP.w * k * z + 32, height: FP.h * k * z + 24, border: `6px solid ${C.red}`, borderRadius: 14, opacity: interpolate(f, [s(13), s(14), s(19), s(19.5)], [0, 1, 1, 0], clamp) }} />
+      <div style={{ position: "absolute", inset: 0, background: "rgba(20,33,43,0.55)", opacity: how }}>
+        <Img src={staticFile("how-relate-found-this.png")} style={{ position: "absolute", left: 960 - 1694 * 0.52, top: 465 - 719 * 0.52, width: 1694 * 1.04, borderRadius: 16, boxShadow: "0 20px 80px rgba(0,0,0,0.4)", transform: `scale(${0.96 + 0.04 * how})` }} />
       </div>
     </Scene>
   );

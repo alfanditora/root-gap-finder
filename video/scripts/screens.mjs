@@ -1,74 +1,123 @@
-// Screenshots of the reteach plan pages for class 6A (fractions) and 11A (all six packs).
-// Needs `rootgap serve --db data/classes.rl` running (default http://127.0.0.1:8765).
+// Screenshots of the local web page for the README, the video and the visual check.
+// Needs `rootgap serve --db data/classes.rl --port 8765` running.
 //   node scripts/screens.mjs [baseUrl]
+// Also checks that no SVG text is cut off or overlapping and that no page scrolls sideways; it exits with 1 if one does.
 import { chromium } from "playwright";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readdirSync, unlinkSync } from "node:fs";
 
 const base = process.argv[2] || "http://127.0.0.1:8765";
 const out = new URL("../../assets/screens/", import.meta.url);
 mkdirSync(out, { recursive: true });
 const path = (name) => new URL(name, out).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+for (const f of readdirSync(out)) unlinkSync(path(f));          // overwrite: no stale shots left behind
+const SCALE = 1.5;
+const problems = [];
 
-// In the 11A plan, the video zooms on the group of this root and on this part of its evidence path.
-const FOCUS = { "6A": { root: "F05", path: "F10 > F05" }, "11A": { root: "F03", path: "T04 > A05 > F03" } };
-
-const browser = await chromium.launch();
-for (const cls of ["6A", "11A"]) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 });
-  await page.goto(`${base}/plan?class=${cls}`, { waitUntil: "networkidle" });
-  await page.screenshot({ path: path(`plan-${cls}-1280x720.png`) });
-  await page.screenshot({ path: path(`plan-${cls}-full.png`), fullPage: true });
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  console.log(cls, "horizontal overflow px:", overflow);
-
-  // Where the key parts are on the full-page shot (CSS px; multiply by `scale` for image px), for the video's zoom.
-  const layout = await page.evaluate((focus) => {
-    const box = (r) => ({ x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height });
-    const el = (e) => box(e.getBoundingClientRect());
-    const heading = (re) => [...document.querySelectorAll("h1,h2,h3")].find((h) => re.test(h.textContent));
-    const group = [...document.querySelectorAll(".group")].find((g) => g.querySelector("h2").textContent.includes(`(${focus.root})`));
-    const para = (re) => [...group.querySelectorAll("p")].find((p) => re.test(p.textContent));
-    const evidence = para(/Evidence path/);
-    // The exact characters of the focus path inside the evidence line.
-    const walker = document.createTreeWalker(evidence, NodeFilter.SHOW_TEXT);
-    let pathBox = null;
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const i = n.textContent.indexOf(focus.path);
-      if (i >= 0) {
-        const r = document.createRange();
-        r.setStart(n, i);
-        r.setEnd(n, i + focus.path.length);
-        pathBox = box(r.getBoundingClientRect());
-        break;
+// Every <text> inside an SVG must sit inside its own box (rect of the same <g>) and not overlap another text.
+const checkSvg = (page, name) => page.evaluate((name) => {
+  const bad = [];
+  for (const svg of document.querySelectorAll("svg")) {
+    const texts = [...svg.querySelectorAll("text")].map((t) => ({ t, r: t.getBoundingClientRect() }));
+    for (const { t, r } of texts) {
+      const g = t.closest("g");
+      const box = g && g.querySelector("rect");
+      if (box && +t.getAttribute("y") > +box.getAttribute("y")) {        // labels drawn above a box are not inside it
+        const b = box.getBoundingClientRect();
+        if (r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1)
+          bad.push(`${name}: text "${t.textContent}" sticks out of its box`);
       }
     }
-    const notSure = heading(/Not sure yet/);
-    return {
-      title: el(heading(/Reteach plan/)),
-      group: el(group),
-      groupTitle: el(group.querySelector("h2")),
-      anchor: el(group.querySelector(".cp")),
-      anchorText: group.querySelector(".cp").textContent,
-      codes: el(para(/Students/)),
-      evidence: el(evidence),
-      focusPath: pathBox,
-      focusPathText: focus.path,
-      notSure: notSure ? el(notSure) : null,
-      page: { w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight },
-    };
-  }, FOCUS[cls]);
-  if (!layout.focusPath) throw new Error(`${cls}: "${FOCUS[cls].path}" not found in the evidence path`);
-  writeFileSync(path(`plan-${cls}-layout.json`), JSON.stringify({ scale: 1.5, ...layout }, null, 2));
+    for (let i = 0; i < texts.length; i++)
+      for (let j = i + 1; j < texts.length; j++) {
+        const a = texts[i].r, b = texts[j].r;
+        const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (ox > 1 && oy > 2) bad.push(`${name}: "${texts[i].t.textContent}" overlaps "${texts[j].t.textContent}"`);
+      }
+  }
+  if (document.documentElement.scrollWidth > innerWidth + 1) bad.push(`${name}: page scrolls sideways`);
+  return bad;
+}, name);
 
-  if (cls === "6A") {
-    // Print preview: A4, print styles.
-    await page.emulateMedia({ media: "print" });
-    await page.pdf({ path: path("plan-6A-A4.pdf"), format: "A4", printBackground: true,
-      margin: { top: "12mm", bottom: "12mm", left: "12mm", right: "12mm" } });
-    await page.setViewportSize({ width: 794, height: 1123 });
-    await page.screenshot({ path: path("plan-6A-print-A4.png"), fullPage: false });
+const browser = await chromium.launch();
+const open = async (url, width = 1440, height = 900) => {
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: SCALE });
+  await page.goto(base + url, { waitUntil: "networkidle" });
+  return page;
+};
+
+// Home: intro and the class view of 11A.
+let page = await open("/");
+await page.screenshot({ path: path("home.png") });
+await page.evaluate(() => scrollTo(0, document.querySelector("#class").getBoundingClientRect().top + scrollY - 16));
+await page.screenshot({ path: path("class-view-11A.png") });
+problems.push(...(await checkSvg(page, "home")));
+await page.close();
+
+// Reteach plan 11A: top, the F03 group (T04 > A05 > F03), "not sure yet", the How Relate box, full page + layout for the video.
+page = await open("/plan?class=11A");
+await page.screenshot({ path: path("plan-11A-top.png") });
+problems.push(...(await checkSvg(page, "plan 11A")));
+await page.locator("#g-F03").screenshot({ path: path("plan-11A-group-F03.png") });
+await page.locator("#not-sure").screenshot({ path: path("plan-11A-not-sure.png") });
+await page.screenshot({ path: path("plan-11A-full.png"), fullPage: true });
+const layout = await page.evaluate(() => {
+  const box = (e) => { const r = e.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height }; };
+  const g = document.querySelector("#g-F03");
+  const svg = g.querySelector("svg");
+  const t04 = svg.querySelector('g.skill[data-skill="T04"] rect');
+  const row = box(t04), s = box(svg);
+  return {
+    title: box(document.querySelector("h1")),
+    group: box(g),
+    groupTitle: box(g.querySelector("h2")),
+    anchor: box(g.querySelector(".cp")),
+    anchorText: g.querySelector(".cp").textContent,
+    diagram: s,
+    // The T04 > A05 > F03 boxes of that row: from T04 to the root box at the same height.
+    focusPath: (() => {
+      const root = [...svg.querySelectorAll("g.skill.root rect")].map(box).find((b) => Math.abs(b.y - row.y) < 1);
+      return { x: row.x, y: row.y, w: root.x + root.w - row.x, h: row.h };
+    })(),
+    focusPathText: "T04 > A05 > F03",
+    page: { w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight },
+  };
+});
+if (!(await page.locator('#g-F03 g.skill[data-skill="T04"]').count())) problems.push("plan 11A: T04 > A05 > F03 not drawn");
+writeFileSync(path("plan-11A-layout.json"), JSON.stringify({ scale: SCALE, ...layout }, null, 2));
+await page.evaluate(() => { document.querySelector("#g-F03 details.how").open = true; });
+await page.locator("#g-F03 details.how").screenshot({ path: path("how-relate-found-this.png") });
+await page.evaluate(() => { document.querySelector("#g-F03 details.how").open = false; });
+
+// Print preview: A4 with print styles.
+await page.emulateMedia({ media: "print" });
+await page.pdf({ path: path("plan-11A-A4.pdf"), format: "A4", printBackground: true,
+  margin: { top: "12mm", bottom: "12mm", left: "12mm", right: "12mm" } });
+await page.setViewportSize({ width: 794, height: 1123 });
+await page.evaluate(() => scrollTo(0, 0));
+await page.screenshot({ path: path("plan-11A-print-A4.png") });
+await page.close();
+
+// Class skill map at 1440 and 1920 wide, and the all-skills view.
+for (const [name, url, w] of [["map-11A-1440.png", "/map?class=11A", 1440], ["map-11A-1920.png", "/map?class=11A", 1920],
+                              ["map-11A-all-skills.png", "/map?class=11A&all=1", 1440]]) {
+  page = await open(url, w);
+  await page.screenshot({ path: path(name), fullPage: true });
+  problems.push(...(await checkSvg(page, name)));
+  if (name === "map-11A-1440.png") {
+    const mapLayout = await page.evaluate(() => {
+      const r = document.querySelector("svg.map").getBoundingClientRect();
+      return { map: { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height },
+               page: { w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight } };
+    });
+    writeFileSync(path("map-11A-layout.json"), JSON.stringify({ scale: SCALE, ...mapLayout }, null, 2));
   }
   await page.close();
 }
 await browser.close();
 console.log("saved to", path(""));
+if (problems.length) {
+  console.log(problems.join("\n"));
+  process.exit(1);
+}
+console.log("layout check: no text cut off or overlapping, no sideways scroll");

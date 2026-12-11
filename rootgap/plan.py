@@ -12,10 +12,25 @@ from dataclasses import dataclass, field
 from . import db as rdb
 from .diagnose import LIKELY, WEAKER, Diagnoser
 from .report import format_followup
+from .visual import legend_html, path_svg
 
 REFORM_LINE = ("These groups come from one quiz. Re-form them as skills improve: re-test after reteaching "
                "and move each student on when the skill is secure.")
-DRAFT_LINE = "The fraction skill pack is an unreviewed draft until a teacher checks it. Results are likely gaps, not labels."
+PACKS_LINE = ("The six skill packs (fractions, decimals, percent, algebra, trigonometry, complex numbers) are author-written "
+              "and not teacher-reviewed: unreviewed drafts until a teacher checks them.")
+DRAFT_LINE = PACKS_LINE + " Results are likely gaps, not labels."
+
+
+@dataclass
+class PathDetail:
+    """One evidence path of a group, with how many students showed it and the most common wrong answer on it."""
+    text: str                     # "T04 > A05 > F03"
+    path: list                    # ["T04", "A05", "F03"], the last one is the root
+    students: int                 # students in the group whose evidence has this path
+    question_id: str              # the most common wrong answer on this path ...
+    label: str
+    answer_text: str
+    misconception: str            # ... and the misconception it reveals ("" when none is known)
 
 
 @dataclass
@@ -27,6 +42,7 @@ class PlanGroup:
     evidence_paths: list          # "F10 > F05", most common first
     misconceptions: list          # misconception descriptions seen in this group, most common first
     starting_questions: list      # [{"id","text"}] pack questions on the skill
+    path_details: list = field(default_factory=list)   # PathDetail, in the same order as evidence_paths
 
     @property
     def title(self):
@@ -50,6 +66,7 @@ class Plan:
     not_sure: list = field(default_factory=list)
     no_gap: list = field(default_factory=list)
     no_answers: list = field(default_factory=list)
+    names: dict = field(default_factory=dict)       # skill id -> name, for every skill in the store
 
 
 def class_names(db):
@@ -63,7 +80,7 @@ def build_plan(db, class_name, session="default"):
     dg = Diagnoser(db, session)
     codes = [r["code"] for r in rdb.run(
         db, "MATCH (st:Student)-[:IN_CLASS]->(:Class {name:$c}) RETURN st.code AS code ORDER BY code", {"c": class_name})]
-    plan = Plan(class_name)
+    plan = Plan(class_name, names=dict(dg.names))
     found = {}                                        # root -> {code: finding}
     for code in codes:
         d = dg.diagnose(code)
@@ -83,14 +100,25 @@ def build_plan(db, class_name, session="default"):
 
     for root, by_code in found.items():
         paths, miscs = Counter(), Counter()
+        answers, path_miscs, path_ids = {}, {}, {}
         for f in by_code.values():
             paths.update({" > ".join(e.path) for e in f.evidence})
             miscs.update({e.misconception for e in f.evidence if e.misconception})
+            for e in f.evidence:
+                key = " > ".join(e.path)
+                path_ids[key] = e.path
+                answers.setdefault(key, Counter())[(e.question_id, e.chosen_label, e.chosen_text)] += 1
+                path_miscs.setdefault(key, Counter())[e.misconception or ""] += 1
+        ordered = [p for p, _ in sorted(paths.items(), key=lambda kv: (-kv[1], len(kv[0]), kv[0]))]
+        details = []
+        for key in ordered:
+            (qid, label, text), _ = sorted(answers[key].items(), key=lambda kv: (-kv[1], kv[0]))[0]
+            misc, _ = sorted(path_miscs[key].items(), key=lambda kv: (-kv[1], kv[0] == "", kv[0]))[0]
+            details.append(PathDetail(key, list(path_ids[key]), paths[key], qid, label, text, misc))
         starting = [{"id": qid, "text": text} for qid, text in dg.questions[root][:3]]
-        plan.groups.append(PlanGroup(root, dg.names[root], dg.anchor(root), sorted(by_code),
-                                     [p for p, _ in sorted(paths.items(), key=lambda kv: (-kv[1], len(kv[0]), kv[0]))],
+        plan.groups.append(PlanGroup(root, dg.names[root], dg.anchor(root), sorted(by_code), ordered,
                                      [m for m, _ in sorted(miscs.items(), key=lambda kv: (-kv[1], kv[0]))][:3],
-                                     starting))
+                                     starting, details))
     plan.groups.sort(key=lambda g: (-len(g.students), g.skill_id))
     return plan
 
@@ -167,30 +195,56 @@ table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #d9e2ec;
 """
 
 
-def plan_body_html(p, links=False):
+def _chips(codes, link):
+    return "".join(f'<li class="chip">{link(c)}</li>' for c in codes)
+
+
+def group_card_html(n, g, names, link, how=""):
+    """One reteach group: title, students, the path diagram (top 3 paths), the text list, questions, how Relate found it."""
+    anchor = f'<span class="cp">{esc(g.anchor)}</span>' if g.anchor else '<span class="cp">no curriculum anchor</span>'
+    top, more = g.path_details[:3], len(g.path_details) - 3
+    qs = "".join(f"<li><strong>{esc(q['id'])}</strong>: {esc(q['text'])}</li>" for q in g.starting_questions)
+    miscs = "".join(f"<li>{esc(m)}</li>" for m in g.misconceptions)
+    text_list = "".join(f"<li><code>{esc(d.text)}</code> <span class=\"muted\">- {d.students} student"
+                        f"{'s' if d.students != 1 else ''}</span></li>" for d in g.path_details)
+    summary = (f"+{more} more path{'s' if more != 1 else ''} (all {len(g.path_details)} as text)" if more > 0
+               else "All evidence paths as text")
+    shown = f"the {len(top)} strongest of {len(g.path_details)}" if more > 0 else f"all {len(top)}"
+    return (f'<section class="group" id="g-{esc(g.skill_id)}"><div class="ghead"><p class="kicker">Group {n} '
+            f'&middot; {len(g.students)} student{"s" if len(g.students) != 1 else ""}</p>'
+            f"<h2>Reteach {esc(g.title)} {anchor}</h2></div>"
+            f'<ul class="chips" aria-label="Students">{_chips(g.students, link)}</ul>'
+            f'<h3>Why this skill: evidence paths <span class="muted">({shown}, most students first)</span></h3>'
+            f'<div class="diagram">{path_svg(g.skill_id, top, names, g.skill_id)}</div>'
+            f'<details class="pathlist"><summary>{summary}</summary><p class="muted">Evidence path (wrong answers on '
+            f'&rarr; root): {esc("; ".join(g.evidence_paths))}</p><ul>{text_list}</ul></details>'
+            + (f"<h3>Misconceptions seen</h3><ul>{miscs}</ul>" if miscs else "")
+            + f"<h3>Start with these pack questions</h3><ul>{qs}</ul>{how}</section>")
+
+
+def plan_body_html(p, links=False, names=None, how=""):
     def code(c):
         return f'<a href="/student/{esc(c)}">{esc(c)}</a>' if links else esc(c)
 
+    names = {**p.names, **(names or {})}
     out = [f"<h1>Reteach plan - Class {esc(p.class_name)}</h1>",
-           '<p class="muted">Groups are named by the skill to reteach. Start with the pack questions listed.</p>']
+           '<p class="lead">Groups are named by the skill to reteach. Each diagram reads left to right: a wrong answer, '
+           "the misconception it suggests, the skill it was on, then down through earlier skills to the root to reteach first.</p>",
+           legend_html()]
     if not p.groups:
         out.append("<p>No reteach groups: no likely gap was found yet.</p>")
     for n, g in enumerate(p.groups, start=1):
-        anchor = f' <span class="cp">{esc(g.anchor)}</span>' if g.anchor else ' <span class="cp">no curriculum anchor</span>'
-        qs = "".join(f"<li><strong>{esc(q['id'])}</strong>: {esc(q['text'])}</li>" for q in g.starting_questions)
-        miscs = (f"<p><strong>Misconceptions seen:</strong> {esc('; '.join(g.misconceptions))}</p>" if g.misconceptions else "")
-        out.append(f'<section class="group"><h2>Group {n}: {esc(g.title)}{anchor}</h2>'
-                   f'<p><strong>Students ({len(g.students)}):</strong> <span class="codes">'
-                   f'{", ".join(code(c) for c in g.students)}</span></p>'
-                   f"<p><strong>Evidence path</strong> (wrong answers on &rarr; root): {esc('; '.join(g.evidence_paths))}</p>"
-                   f"{miscs}<p><strong>Start with these pack questions:</strong></p><ul>{qs}</ul></section>")
+        out.append(group_card_html(n, g, names, code, how))
     if p.not_sure:
-        rows = "".join(f"<tr><td>{code(n.student)}</td><td>{esc(n.root_name)} ({esc(n.root)})</td><td>{esc(_ask(n))}</td></tr>"
-                       for n in p.not_sure)
-        out.append("<h2>Not sure yet</h2><p class=\"muted\">Ask one question first. Do not reteach yet.</p>"
-                   "<table><thead><tr><th>Student</th><th>Possible starting point</th><th>Ask next</th></tr></thead>"
-                   f"<tbody>{rows}</tbody></table>")
-    out.append("<h2>No gap found</h2><p>" + (", ".join(code(c) for c in p.no_gap) or "-") + "</p>")
+        items = "".join(
+            f'<li class="ns"><div class="ns-who">{code(n.student)} <span class="muted">possible starting point: '
+            f"{esc(n.root_name)} ({esc(n.root)})</span></div>"
+            f'<div class="ask"><span class="ask-label">Ask next</span> {esc(_ask(n))}</div></li>' for n in p.not_sure)
+        out.append('<section class="notsure" id="not-sure"><h2>Not sure yet</h2><p>Ask one question first. '
+                   f"Do not reteach yet.</p><ul>{items}</ul></section>")
+    out.append(f'<details class="nogap" id="no-gap"><summary>No gap found ({len(p.no_gap)} student'
+               f'{"s" if len(p.no_gap) != 1 else ""})</summary><ul class="chips">{_chips(p.no_gap, code) or "<li>-</li>"}'
+               "</ul></details>")
     if p.no_answers:
         out.append("<h2>Not enough answers</h2><p>" + ", ".join(code(c) for c in p.no_answers) + "</p>")
     out.append(f'<p class="note">{esc(REFORM_LINE)}<br>{esc(DRAFT_LINE)}</p>')

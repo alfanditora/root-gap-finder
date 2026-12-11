@@ -142,14 +142,15 @@ const grade11 = { className: g11[0].class_name, students: g11.length };
 const license = read("LICENSE").split("\n")[0].replace(/ License$/, "");
 
 const layout = JSON.parse(read("assets/screens/plan-11A-layout.json"));
-const data = { layout, grade11, allPacks, ranked, heldOut, baseline, limitSentence, guesserCount, features, stores, packInfo, mistakeA, mistakeB, chain, license, repoUrl: "https://github.com/alfanditora/root-gap-finder" };
+const mapLayout = JSON.parse(read("assets/screens/map-11A-layout.json"));
+const data = { layout, mapLayout, grade11, allPacks, ranked, heldOut, baseline, limitSentence, guesserCount, features, stores, packInfo, mistakeA, mistakeB, chain, license, repoUrl: "https://github.com/alfanditora/root-gap-finder" };
 mkdirSync(new URL("../src/", import.meta.url), { recursive: true });
 writeFileSync(new URL("../src/data.json", import.meta.url), JSON.stringify(data, null, 2));
 
-// Screenshots for scene 4.
+// Screenshots for scenes 3 and 4.
 const pub = new URL("../public/", import.meta.url);
 mkdirSync(pub, { recursive: true });
-for (const f of ["plan-11A-full.png"]) {
+for (const f of ["plan-11A-full.png", "map-11A-1440.png", "how-relate-found-this.png"]) {
   const src = new URL(`assets/screens/${f}`, repo);
   if (!existsSync(src)) fail(`missing ${f}: run npm run screens first`);
   copyFileSync(src, new URL(f, pub));

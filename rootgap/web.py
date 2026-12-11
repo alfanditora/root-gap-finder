@@ -15,7 +15,10 @@ from . import db as rdb
 from .diagnose import LIKELY, Diagnoser
 from .groups import class_view
 from .pack import CLASS_NAME, STUDENT_CODE, AnswerError, load_answers
-from .plan import build_plan, class_names, plan_body_html, plan_csv
+from .diagnose import QUERIES
+from .groups import class_codes
+from .plan import PACKS_LINE, build_plan, class_names, plan_body_html, plan_csv
+from .visual import legend_html, map_svg
 from .quiz import QuizError, add_quiz, format_coverage, parse_quiz, suggest
 from .retest import WORDS, _names, compare, sessions
 from .search import list_skills
@@ -38,49 +41,86 @@ class Response:
 
 
 CSS = """
-:root{--ink:#1f2933;--muted:#52606d;--line:#d9e2ec;--bg:#f7f9fb;--card:#fff;--accent:#0b6e4f;--soft:#e3f4ec;--warn:#8a5a00;--warnbg:#fff4d6}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+:root{--ink:#1f2933;--muted:#52606d;--line:#d9e2ec;--bg:#f5f7fa;--card:#fff;--accent:#0b6e4f;--soft:#e3f4ec;
+--warn:#7a4f00;--warnbg:#fff4d6;--calm:#eef4fb;--calmline:#b9d0ea;--calmink:#1d4f7a;
+--s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2rem;
+--t-sm:.875rem;--t-base:1rem;--t-md:1.125rem;--t-lg:1.375rem;--t-xl:1.75rem;--r:10px}
+*{box-sizing:border-box}body{margin:0;font:var(--t-base)/1.5 system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg)}
 header{background:#fff;border-bottom:1px solid var(--line)}
-.wrap{max-width:62rem;margin:0 auto;padding:0 1rem}
-header .wrap{display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;min-height:3.5rem}
-header strong{font-size:1.1rem}nav a{margin-right:1rem;color:var(--accent);font-weight:600;text-decoration:none}
+.wrap{max-width:76rem;margin:0 auto;padding:0 var(--s4)}.wrap.wide{max-width:120rem}
+header .wrap{display:flex;gap:var(--s5);align-items:center;flex-wrap:wrap;min-height:3.5rem}
+header strong{font-size:var(--t-md)}nav a{margin-right:var(--s4);color:var(--accent);font-weight:600;text-decoration:none}
+nav a[aria-current]{text-decoration:underline;text-underline-offset:.35em}
 nav a:hover,nav a:focus{text-decoration:underline}
-main{padding:1rem 0 3rem}h1{font-size:1.6rem;margin:1rem 0 .25rem}h2{font-size:1.2rem;margin:1.75rem 0 .5rem}
-.lead{color:var(--muted);margin:.25rem 0 1rem}
-.banner{background:var(--warnbg);color:var(--warn);border:1px solid #f0d28a;border-radius:8px;padding:.5rem .75rem;margin:1rem 0;font-size:.95rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;margin:.75rem 0}
+main{padding:var(--s4) 0 var(--s6)}h1{font-size:var(--t-xl);line-height:1.25;margin:var(--s4) 0 var(--s1)}
+h2{font-size:var(--t-lg);line-height:1.3;margin:var(--s6) 0 var(--s2)}h3{font-size:var(--t-base);margin:var(--s4) 0 var(--s2)}
+h4{font-size:var(--t-sm);margin:var(--s3) 0 var(--s1)}
+.lead{color:var(--muted);margin:var(--s1) 0 var(--s4);max-width:52rem}
+.banner{background:var(--warnbg);color:var(--warn);border:1px solid #f0d28a;border-radius:8px;padding:var(--s2) var(--s3);margin:var(--s4) 0;font-size:var(--t-sm)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);margin:var(--s3) 0}
 .card.likely{border-left:6px solid var(--accent)}.card.unsure{border-left:6px solid #b7791f}
-.action{font-weight:700;margin:0 0 .5rem}.tag{display:inline-block;background:var(--soft);color:var(--accent);border-radius:999px;padding:0 .6rem;font-size:.85rem;font-weight:600}
+.action{font-weight:700;margin:0 0 var(--s2)}.tag{display:inline-block;background:var(--soft);color:var(--accent);border-radius:999px;padding:0 .6rem;font-size:var(--t-sm);font-weight:600}
 .tag.sure{background:var(--warnbg);color:var(--warn)}
 table{border-collapse:collapse;width:100%;background:#fff}th,td{border-bottom:1px solid var(--line);padding:.4rem .5rem;text-align:left;vertical-align:top;font-size:.95rem}
 th{color:var(--muted);font-weight:600}ul{padding-left:1.2rem}li{margin:.15rem 0}
-a{color:#0a5d8f}label{font-weight:600}input[type=text],input[type=search],textarea{width:100%;max-width:34rem;padding:.5rem;border:1px solid #9fb3c8;border-radius:6px;font:inherit}
+a{color:#0a5d8f}label{font-weight:600}input[type=text],input[type=search],textarea,select{padding:.5rem;border:1px solid #9fb3c8;border-radius:6px;font:inherit;background:#fff}
+input[type=text],input[type=search],textarea{width:100%;max-width:34rem}
 textarea{max-width:100%;min-height:7rem;font-family:ui-monospace,Consolas,monospace}
-button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.55rem 1rem;font:inherit;font-weight:600;cursor:pointer}
-button:focus,input:focus,textarea:focus,a:focus{outline:3px solid #7cc4ff;outline-offset:2px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.55rem 1rem;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.secondary{background:#fff;color:var(--accent);border:2px solid var(--accent);padding:calc(.55rem - 2px) calc(1rem - 2px)}
+button:focus,input:focus,textarea:focus,select:focus,a:focus{outline:3px solid #7cc4ff;outline-offset:2px}
 fieldset{border:1px solid var(--line);border-radius:8px;margin:.6rem 0;background:#fff}legend{font-weight:600;padding:0 .4rem}
-fieldset label{display:block;font-weight:400;padding:.15rem 0}.muted{color:var(--muted)}.err{background:#fde8e8;border:1px solid #f1aeae;color:#7a1f1f;border-radius:8px;padding:.6rem .8rem;margin:1rem 0}
-.cp{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 .6rem;font-size:.85rem;color:var(--muted);font-weight:400}
-details{margin:.5rem 0}summary{cursor:pointer;color:var(--muted)}
-footer{color:var(--muted);font-size:.85rem;padding:1rem 0 2rem}
-.group{background:#fff;border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:.6rem 1rem;margin:.75rem 0;break-inside:avoid}
-.group h2{margin-top:.2rem}tr{break-inside:avoid}thead{display:table-header-group}.codes{font-weight:700}.note{background:var(--warnbg);border:1px solid #f0d28a;border-radius:8px;padding:.5rem .75rem;margin:1rem 0}
-@media print{header,footer,.noprint{display:none}body{background:#fff}main{padding:0}a{color:inherit;text-decoration:none}}
+fieldset label{display:block;font-weight:400;padding:.15rem 0}.muted{color:var(--muted)}.err{background:#fde8e8;border:1px solid #f1aeae;color:#7a1f1f;border-radius:8px;padding:.6rem .8rem;margin:var(--s4) 0}
+.cp{display:inline-block;vertical-align:middle;border:1px solid #9fb3c8;background:#fff;border-radius:999px;padding:0 .6rem;font-size:var(--t-sm);color:var(--muted);font-weight:600;white-space:nowrap}
+details{margin:var(--s2) 0}summary{cursor:pointer;color:var(--muted);font-weight:600}
+footer{color:var(--muted);font-size:var(--t-sm);padding:var(--s4) 0 var(--s6)}
+.intro{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:var(--s5);margin:var(--s4) 0}
+.intro p{max-width:52rem;margin:0 0 var(--s4)}.buttons{display:flex;gap:var(--s3);flex-wrap:wrap}
+.picker{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;margin:var(--s3) 0}
+.summary{display:flex;gap:var(--s3);flex-wrap:wrap;margin:var(--s4) 0}
+.summary span{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:var(--s2) var(--s4);color:var(--muted)}
+.summary b{display:block;font-size:var(--t-xl);line-height:1.1;color:var(--ink)}
+.links{display:flex;gap:var(--s4);flex-wrap:wrap;margin:var(--s2) 0 var(--s4);font-weight:600}
+.group{background:#fff;border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:var(--r);padding:var(--s3) var(--s5) var(--s4);margin:var(--s5) 0;break-inside:avoid}
+.group h2{margin-top:.2rem;margin-bottom:var(--s2)}.kicker{margin:var(--s2) 0 0;color:var(--muted);font-size:var(--t-sm);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.group h3{color:var(--ink)}.diagram{overflow-x:auto;margin:var(--s2) 0}.diagram svg{display:block}
+.chips{list-style:none;padding:0;margin:var(--s2) 0;display:flex;flex-wrap:wrap;gap:var(--s2)}
+.chip{margin:0;background:#f0f4f8;border:1px solid var(--line);border-radius:6px;padding:.1rem .55rem;font-weight:700;font-family:ui-monospace,Consolas,monospace;font-size:var(--t-sm)}
+.chip a{text-decoration:none}
+.legend{list-style:none;padding:0;margin:var(--s2) 0;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);font-size:var(--t-sm);color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:.35rem;margin:0}.sw{display:inline-block;width:1.1rem;height:.9rem;border:2px solid;border-radius:3px}
+.how{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:var(--s2) var(--s3);margin-top:var(--s4)}
+.how pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid var(--line);border-radius:6px;padding:var(--s2) var(--s3);font-size:.8rem;margin:var(--s1) 0 var(--s3)}
+.how .feat{font-size:var(--t-sm);color:var(--muted);margin:0}
+.notsure{background:var(--calm);border:1px solid var(--calmline);border-radius:var(--r);padding:var(--s2) var(--s5) var(--s4);margin:var(--s6) 0 var(--s4);break-inside:avoid}
+.notsure h2{color:var(--calmink);margin-top:var(--s3)}.notsure ul{list-style:none;padding:0;margin:0}
+.ns{background:#fff;border:1px solid var(--calmline);border-radius:8px;padding:var(--s2) var(--s3);margin:var(--s2) 0;break-inside:avoid}
+.ns-who{font-weight:700}.ns-who .muted{font-weight:400}.ask{margin-top:var(--s1);font-size:var(--t-md)}
+.ask-label{display:inline-block;background:var(--calmink);color:#fff;border-radius:4px;padding:0 .45rem;font-size:var(--t-sm);font-weight:700;margin-right:var(--s1)}
+.nogap{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:var(--s2) var(--s4)}
+.mapbox{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:var(--s3);overflow-x:auto}
+.mapbox svg{display:block;margin:0 auto}.mapbox a:focus rect{stroke:#0a5d8f;stroke-width:3}
+.heat{display:flex;align-items:center;gap:var(--s2);font-size:var(--t-sm);color:var(--muted);flex-wrap:wrap}
+.heat i{display:inline-block;width:1.4rem;height:.9rem;border:1px solid #9fb3c8;border-radius:3px}
+tr{break-inside:avoid}thead{display:table-header-group}.codes{font-weight:700}.note{background:var(--warnbg);border:1px solid #f0d28a;border-radius:8px;padding:var(--s2) var(--s3);margin:var(--s4) 0}
+@media print{header,footer,.noprint,.how,.picker,.links{display:none}body{background:#fff;font-size:12px}main{padding:0}.wrap{max-width:none}
+a{color:inherit;text-decoration:none}.group,.notsure,.intro{border-color:#999;margin:.6rem 0}.diagram{overflow:visible}
+details.pathlist>summary,details.nogap>summary{color:var(--ink)}}
 """
 
 
 def page(title, body, status=200, active=""):
     nav = "".join(f'<a href="{href}"{" aria-current=page" if key == active else ""}>{label}</a>'
-                  for key, href, label in [("class", "/", "Class view"), ("enter", "/enter", "Enter answers"),
-                                           ("plan", "/plan", "Reteach plan"), ("retest", "/retest", "Retest"),
-                                           ("quiz", "/quiz", "My own quiz"),
-                                           ("search", "/search", "Find a skill for my question")])
+                  for key, href, label in [("class", "/", "Class view"), ("plan", "/plan", "Reteach plan"),
+                                           ("map", "/map", "Skill map"), ("enter", "/enter", "Enter answers"),
+                                           ("retest", "/retest", "Retest"), ("quiz", "/quiz", "My own quiz"),
+                                           ("search", "/search", "Find a skill")])
     doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} - Root Gap Finder</title><style>{CSS}</style></head><body>
 <header><div class="wrap"><strong>Root Gap Finder</strong><nav>{nav}</nav></div></header>
-<main class="wrap">{body}</main>
-<footer class="wrap">The fraction skill pack is an unreviewed draft until a teacher checks it. Results are likely gaps to check, not
-labels for students. Use student codes, never names.</footer></body></html>"""
+<main class="wrap{" wide" if active == "map" else ""}">{body}</main>
+<footer class="wrap{' wide' if active == 'map' else ''}">{esc(PACKS_LINE)} Results are likely gaps to check, not labels for students. Use student codes, never names.
+Made-up demo students.</footer></body></html>"""
     return Response(status, doc.encode("utf-8"), {"Content-Type": "text/html; charset=utf-8"})
 
 
@@ -111,9 +151,50 @@ def student_link(code):
     return f'<a href="/student/{esc(code)}">{esc(code)}</a>'
 
 
+DEFAULT_CLASS = "11A"
+
+
+def skill_label(names, sid):
+    """"Combine like terms (A02)": the name first, the code after."""
+    return f"{names.get(sid, sid)} ({sid})"
+
+
 class App:
-    def __init__(self, db, session="default"):
+    def __init__(self, db, session="default", store_name=":memory:"):
         self.db, self.session = db, session
+        self.store_name = str(store_name).replace("\\", "/")
+
+    def _pick_class(self, name):
+        """(class name or None, error response or None). Empty name: 11A if the store has it, else the first class."""
+        known = class_names(self.db)
+        if not name:
+            return (DEFAULT_CLASS if DEFAULT_CLASS in known else (known[0] if known else None)), None
+        if not CLASS_NAME.match(name):
+            return None, error_page("A class name has 1-12 letters, digits, '-' or '_', for example 11A.", 400)
+        if name not in known:
+            return None, error_page(f"No class {name!r} in this store. Classes: {', '.join(known) or 'none'}", 404)
+        return name, None
+
+    def _picker(self, action, current, extra=""):
+        opts = "".join(f'<option value="{esc(c)}"{" selected" if c == current else ""}>Class {esc(c)}</option>'
+                       for c in class_names(self.db))
+        return (f'<form class="picker noprint" method="get" action="{action}"><label for="class">Class</label> '
+                f'<select id="class" name="class">{opts}</select>{extra}<button type="submit">Show</button></form>')
+
+    def how_html(self):
+        """'How Relate found this': the real query strings from diagnose.py, the store, and live node/relationship counts."""
+        nodes = rdb.run(self.db, "MATCH (n) RETURN count(n) AS n")[0]["n"]
+        rels = rdb.run(self.db, "MATCH ()-[r]->() RETURN count(r) AS n")[0]["n"]
+        store = "an in-memory store" if self.store_name == ":memory:" else f"<code>{esc(self.store_name)}</code>"
+        parts = [f'<details class="how"><summary>How Relate found this</summary>'
+                 f"<p>Relate store {store}: {nodes:,} nodes and {rels:,} relationships right now (counted live). "
+                 "These are the Cypher queries in <code>rootgap/diagnose.py</code> that put each student in this group, "
+                 "run once per student.</p>"]
+        for q in QUERIES.values():
+            parts.append(f'<h4>{esc(q["title"])}</h4><p class="feat">Relate features: {esc(", ".join(q["features"]))}</p>'
+                         f'<pre><code>{esc(q["cypher"])}</code></pre>')
+        parts.append("</details>")
+        return "".join(parts)
 
     # ------------------------------------------------------------------ routing
     def handle(self, method, path, query, form, headers):
@@ -134,7 +215,9 @@ class App:
             if method != "GET":
                 return error_page("Method not allowed.", 405)
             if path == "/":
-                return self.home()
+                return self.home((query.get("class") or [""])[0])
+            if path == "/map":
+                return self.map_page((query.get("class") or [""])[0], bool((query.get("all") or [""])[0]))
             if path == "/enter":
                 return self.enter_form()
             if path == "/plan":
@@ -156,9 +239,31 @@ class App:
             return error_page(str(e))
 
     # ------------------------------------------------------------------ pages
-    def home(self):
-        v = class_view(self.db, self.session)
-        out = ['<h1>Class view</h1><p class="lead">Which earlier skill to reteach first, from the answers entered so far.</p>']
+    def home(self, name=""):
+        cls, err = self._pick_class(name)
+        if err:
+            return err
+        v = class_view(self.db, self.session, cls)
+        names = Diagnoser(self.db, self.session).names
+        out = ['<section class="intro noprint"><h1>Which earlier skill should I reteach first?</h1>'
+               "<p>Root Gap Finder reads each student's wrong answers on a short multiple-choice quiz. Every wrong option "
+               "points to a known misconception, and the skill map in a Relate graph says which skills need which earlier "
+               "skills. Following those links down, it finds the earliest skill that looks weak: the likely root gap. It "
+               "groups students by that skill and shows the evidence path, so you can check the reasoning yourself.</p>"
+               '<div class="buttons"><a class="btn" href="/plan?class=11A">Open demo class 11A</a>'
+               '<a class="btn secondary" href="/plan?class=6A">Open class 6A</a></div></section>']
+        if cls:
+            p = build_plan(self.db, cls, self.session)
+            total = len({c for g in p.groups for c in g.students} | {n.student for n in p.not_sure}
+                        | set(p.no_gap) | set(p.no_answers))
+            unsure = len({n.student for n in p.not_sure})
+            out.append(f'<h2 id="class">Class view - Class {esc(cls)}</h2>' + self._picker("/", cls)
+                       + f'<div class="summary"><span><b>{total}</b> students</span><span><b>{len(p.groups)}</b> reteach groups</span>'
+                       f'<span><b>{unsure}</b> not sure yet</span><span><b>{len(p.no_gap)}</b> no gap found</span></div>'
+                       f'<p class="links noprint"><a href="/plan?class={esc(cls)}">Reteach plan with evidence diagrams</a>'
+                       f'<a href="/map?class={esc(cls)}">Class skill map</a></p>')
+        else:
+            out.append('<h2 id="class">Class view</h2><p class="lead">Which earlier skill to reteach first, from the answers entered so far.</p>')
         if not v.students:
             out.append('<div class="card">No answers yet. <a href="/enter">Enter a student\'s answers</a> or paste a CSV below.</div>')
         if v.groups:
@@ -167,21 +272,22 @@ class App:
                 rows = "".join(f"<li>{student_link(c)} <span class=\"muted\">- {esc(g.reasons[c])}</span></li>" for c in g.students)
                 out.append(f'<div class="card likely"><p class="action">{esc(g.action)}</p><ul>{rows}</ul></div>')
         if v.not_sure:
-            out.append("<h2>Not sure yet</h2><p class=\"lead\">Do not reteach these yet. Ask the follow-up question first.</p>")
+            out.append('<section class="notsure"><h2>Not sure yet</h2><p>Do not reteach these yet. Ask the follow-up question first.</p>')
             rows = "".join(
                 f"<tr><td>{student_link(n.student)}</td><td>{esc(n.root_name)} ({esc(n.root)})</td><td>{esc(n.why)}</td>"
                 f"<td>{esc(n.followup.question_id + ': ' + n.followup.question_text) if n.followup else 'No question left in the pack: check by hand'}</td></tr>"
                 for n in v.not_sure)
             out.append('<table><thead><tr><th>Student</th><th>Possible starting point</th><th>Why not sure</th>'
-                       f"<th>Ask next</th></tr></thead><tbody>{rows}</tbody></table>")
+                       f"<th>Ask next</th></tr></thead><tbody>{rows}</tbody></table></section>")
         if v.no_gap:
-            out.append("<h2>No gap found</h2><p>" + ", ".join(student_link(c) for c in v.no_gap) + "</p>")
+            out.append(f'<details class="nogap"><summary>No gap found ({len(v.no_gap)})</summary><p>'
+                       + ", ".join(student_link(c) for c in v.no_gap) + "</p></details>")
         if v.no_answers:
             out.append("<h2>Not enough answers</h2><p>" + ", ".join(student_link(c) for c in v.no_answers) + "</p>")
         if v.students:
             rows = "".join(
                 f"<tr><td>{student_link(s.student)}</td><td>{s.score} of {s.answered}</td>"
-                f"<td>{esc(', '.join(s.likely_roots)) or '-'}</td></tr>" for s in v.students)
+                f"<td>{esc('; '.join(skill_label(names, r) for r in s.likely_roots)) or '-'}</td></tr>" for s in v.students)
             out.append('<h2>All students</h2><table><thead><tr><th>Student</th><th>Answers right</th>'
                        f"<th>Likely root skill</th></tr></thead><tbody>{rows}</tbody></table>")
         out.append("""<h2>Paste answers</h2><form method="post" action="/import"><p class="muted">CSV with the columns
@@ -189,6 +295,39 @@ class App:
 <label for="csv">Answers CSV</label><br><textarea id="csv" name="csv" placeholder="student_code,question_id,label&#10;S001,F01Q1,A"></textarea>
 <p><button type="submit">Load answers</button></p></form>""")
         return page("Class view", "".join(out), active="class")
+
+    def map_page(self, name, show_all=False):
+        cls, err = self._pick_class(name)
+        if err:
+            return err
+        if not cls:
+            return page("Skill map", "<h1>Class skill map</h1><p>No classes yet.</p>", active="map")
+        p = build_plan(self.db, cls, self.session)
+        counts = {g.skill_id: len(g.students) for g in p.groups}
+        rows = rdb.run(self.db, "MATCH (s:Skill) OPTIONAL MATCH (s)-[:ANCHORED_IN]->(o:Outcome) "
+                                "RETURN s.id AS id, s.name_en AS name, o.ref AS anchor ORDER BY id")
+        every = {r["id"]: {"name": r["name"], "anchor": r["anchor"] or ""} for r in rows}
+        requires = [(r["a"], r["b"]) for r in rdb.run(
+            self.db, "MATCH (a:Skill)-[:REQUIRES]->(b:Skill) RETURN a.id AS a, b.id AS b ORDER BY a, b")]
+        shown = every
+        if not show_all and counts:
+            chain = {r["id"] for r in rdb.run(
+                self.db, "MATCH (s:Skill)-[:REQUIRES*0..]->(p:Skill) WHERE s.id IN $roots RETURN DISTINCT p.id AS id",
+                {"roots": sorted(counts)})}
+            shown = {k: v for k, v in every.items() if k in chain}
+        toggle = (f'<a href="/map?class={esc(cls)}">Show only the roots and the skills they need</a>' if show_all or not counts
+                  else f'<a href="/map?class={esc(cls)}&amp;all=1">Show all {len(every)} skills</a>')
+        top = max(counts.values(), default=0)
+        body = (f"<h1>Class skill map - Class {esc(cls)}</h1>"
+                + self._picker("/map", cls, '<input type="hidden" name="all" value="1">' if show_all else "")
+                + f'<p class="lead">Earlier skills on the left, later skills on the right; a line means "needs". A darker box '
+                f"means more students in class {esc(cls)} whose likely root is that skill; click a dark box to open its "
+                f"reteach group. Showing {len(shown)} of {len(every)} skills. <span class=\"noprint\">{toggle}</span></p>"
+                + legend_html()
+                + f'<p class="heat">Students with this likely root: <i style="background:#fff"></i> 0 '
+                f'<i style="background:hsl(215,25%,61%)"></i> some <i style="background:hsl(215,25%,32%)"></i> {top} (most)</p>'
+                + f'<div class="mapbox">{map_svg(shown, requires, counts, cls, set(counts))}</div>')
+        return page(f"Skill map {cls}", body, active="map")
 
     def student(self, code):
         if not STUDENT_CODE.match(code):
@@ -276,7 +415,8 @@ class App:
             return err
         tools = (f'<p class="noprint"><a href="/plan.csv?class={esc(name)}">Download CSV (codes only)</a> - '
                  "use your browser's Print to print or save as PDF.</p>")
-        return page(f"Reteach plan {name}", tools + plan_body_html(p, links=True), active="plan")
+        body = plan_body_html(p, links=True, how=self.how_html()).replace("</h1>", "</h1>" + self._picker("/plan", name) + tools, 1)
+        return page(f"Reteach plan {name}", body, active="plan")
 
     def plan_download(self, name):
         p, err = self._plan(name)
@@ -428,9 +568,9 @@ class App:
         return redirect("/" if session == self.session else f"/retest?after={session}")
 
 
-def make_server(db, host="127.0.0.1", port=8000, session="default"):
+def make_server(db, host="127.0.0.1", port=8000, session="default", store_name=":memory:"):
     """Build the (single-threaded) server. Call serve_forever() on the thread that owns `db`."""
-    app = App(db, session)
+    app = App(db, session, store_name)
 
     class Handler(BaseHTTPRequestHandler):
         def _send(self, r):
@@ -456,4 +596,6 @@ def make_server(db, host="127.0.0.1", port=8000, session="default"):
         def log_message(self, fmt, *args):
             pass
 
-    return HTTPServer((host, port), Handler)
+    server = HTTPServer((host, port), Handler)
+    server.app = app
+    return server

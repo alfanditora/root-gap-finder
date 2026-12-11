@@ -241,6 +241,8 @@ def cmd_serve(a):
         raise CliError(f"No store at {a.db}. Run: rootgap load packs/fractions --db {a.db}")
     db = rdb.open_db(a.db)          # one writer, one thread: this one
     server = make_server(db, a.host, a.port, a.session)
+    if getattr(server, "app", None):
+        server.app.store_name = a.db.replace("\\", "/")    # shown in "How Relate found this"
     print(f"Root Gap Finder is running at http://{server.server_address[0]}:{server.server_address[1]}  (Ctrl+C to stop)")
     try:
         server.serve_forever()

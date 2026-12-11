@@ -70,11 +70,20 @@ def action_text(skill_name, skill_id, students):
     return f"Reteach {skill_name} ({skill_id}) to {who}: {', '.join(students)}"
 
 
-def class_view(db, session="default"):
+def class_codes(db, class_name):
+    return {r["code"] for r in rdb.run(
+        db, "MATCH (st:Student)-[:IN_CLASS]->(:Class {name:$c}) RETURN st.code AS code", {"c": class_name})}
+
+
+def class_view(db, session="default", class_name=None):
+    """All students with answers, or only the students of one class."""
     dg = Diagnoser(db, session)
     view = ClassView()
     by_root = {}
+    keep = class_codes(db, class_name) if class_name else None
     for code in dg.students():
+        if keep is not None and code not in keep:
+            continue
         d = dg.diagnose(code)
         view.students.append(StudentRow(code, d.score, d.answered, d.outcome, d.likely_roots))
         if d.outcome == "no_gap":
@@ -94,5 +103,5 @@ def class_view(db, session="default"):
 
     view.no_answers = [r["code"] for r in rdb.run(
         db, "MATCH (st:Student) WHERE NOT EXISTS { MATCH (st)-[c:CHOSE]->() WHERE c.session = $session } "
-            "RETURN st.code AS code ORDER BY code", {"session": session})]
+            "RETURN st.code AS code ORDER BY code", {"session": session}) if keep is None or r["code"] in keep]
     return view

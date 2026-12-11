@@ -13,6 +13,35 @@ LIKELY, NOT_SURE, WEAKER = "likely", "not_sure", "weaker"
 RANKS = ("all", "top", "close")
 CLOSE_RATIO = 0.8
 
+# The three Cypher queries that find a likely root. The web page shows these exact strings ("How Relate found this"),
+# with the Relate features each one uses, so keep the feature list next to the query when you change it.
+ANSWERS_QUERY = (
+    "MATCH (st:Student {code:$code})-[c:CHOSE]->(o:Option)<-[:HAS_OPTION]-(q:Question)-[:TESTS]->(s:Skill) "
+    "WHERE c.session = $session "
+    "OPTIONAL MATCH (o)-[:REVEALS]->(m:Misconception)-[:HINDERS]->(h:Skill) "
+    "OPTIONAL MATCH (m)-[:REPORTED_IN]->(src:Source) "
+    "RETURN q.id AS qid, q.text AS qtext, o.label AS label, o.text AS otext, o.correct AS correct, "
+    "s.id AS skill, m.id AS mid, m.description AS mdesc, h.id AS hinders, "
+    "src.ref AS sref, src.status AS sstatus ORDER BY qid")
+ROOTS_QUERY = (
+    "MATCH (s:Skill) WHERE s.id IN $candidates "
+    "AND NOT EXISTS { MATCH (s)-[:REQUIRES*1..]->(d:Skill) WHERE d.id IN $candidates } "
+    "RETURN s.id AS id")
+PATH_QUERY = (
+    "MATCH p = shortestPath((a:Skill {id:$top})-[:REQUIRES*]->(b:Skill {id:$root})) "
+    "RETURN [n IN nodes(p) | n.id] AS path")
+QUERIES = {
+    "answers": {"title": "1. Read the student's answers, the misconception each wrong option reveals and the skill it hinders",
+                "cypher": ANSWERS_QUERY,
+                "features": ["multi-hop pattern match", "OPTIONAL MATCH", "query parameters ($code, $session)"]},
+    "roots": {"title": "2. Keep the skills with no other weak skill below them: the likely roots",
+              "cypher": ROOTS_QUERY,
+              "features": ["variable-length path (REQUIRES*1..)", "EXISTS subquery", "list parameter ($candidates)"]},
+    "paths": {"title": "3. Draw the way from each weak skill down to its root",
+              "cypher": PATH_QUERY,
+              "features": ["shortestPath", "variable-length path (REQUIRES*)", "list comprehension over nodes(p)"]},
+}
+
 
 def status_of(right, wrong):
     """Rule 2: gap / ok / unsure / untested, from counts of right and wrong answers."""
@@ -115,33 +144,17 @@ class Diagnoser:
                      "RETURN DISTINCT st.code AS code ORDER BY code", {"session": self.session})]
 
     def _answers(self, code):
-        return rdb.run(
-            self.db,
-            "MATCH (st:Student {code:$code})-[c:CHOSE]->(o:Option)<-[:HAS_OPTION]-(q:Question)-[:TESTS]->(s:Skill) "
-            "WHERE c.session = $session "
-            "OPTIONAL MATCH (o)-[:REVEALS]->(m:Misconception)-[:HINDERS]->(h:Skill) "
-            "OPTIONAL MATCH (m)-[:REPORTED_IN]->(src:Source) "
-            "RETURN q.id AS qid, q.text AS qtext, o.label AS label, o.text AS otext, o.correct AS correct, "
-            "s.id AS skill, m.id AS mid, m.description AS mdesc, h.id AS hinders, "
-            "src.ref AS sref, src.status AS sstatus ORDER BY qid",
-            {"code": code, "session": self.session})
+        return rdb.run(self.db, ANSWERS_QUERY, {"code": code, "session": self.session})
 
     def _roots(self, candidates):
         """Rule 4 (plan query): candidates with no other candidate below them."""
-        return sorted(r["id"] for r in rdb.run(
-            self.db,
-            "MATCH (s:Skill) WHERE s.id IN $candidates "
-            "AND NOT EXISTS { MATCH (s)-[:REQUIRES*1..]->(d:Skill) WHERE d.id IN $candidates } "
-            "RETURN s.id AS id", {"candidates": list(candidates)}))
+        return sorted(r["id"] for r in rdb.run(self.db, ROOTS_QUERY, {"candidates": list(candidates)}))
 
     def _path(self, top, root):
         """Skill ids from `top` down to `root`, or None when `top` does not depend on `root`."""
         if top == root:
             return [root]
-        rows = rdb.run(
-            self.db,
-            "MATCH p = shortestPath((a:Skill {id:$top})-[:REQUIRES*]->(b:Skill {id:$root})) "
-            "RETURN [n IN nodes(p) | n.id] AS path", {"top": top, "root": root})
+        rows = rdb.run(self.db, PATH_QUERY, {"top": top, "root": root})
         return rows[0]["path"] if rows else None
 
     # -------------------------------------------------------------- the rules

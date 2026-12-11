@@ -239,3 +239,16 @@ def test_readme_main_held_out_table_labels_both_rules():
         f, w = rows[("heldout", "simple")].split(" / ")
         assert f"| {label}, simple count (most wrong answers) | {f} | {w} | - |" in t, label
     assert "Main numbers: held-out seeds 4-5" in t
+
+
+def test_readme_visual_explanation_section():
+    t = read("README.md")
+    part = t.split("## Visual explanation", 1)[1].split("\n## ", 1)[0]
+    images = re.findall(r"!\[[^\]]+\]\((assets/screens/[^)]+\.png)\)", part)
+    assert 2 <= len(images) <= 3
+    for img in images:
+        assert os.path.isfile(os.path.join(ROOT, img)), img
+    for words in ("How Relate found this", "/map?class=11A", "T04 > A05 > F03"):
+        assert words in part, words
+    feats = t.split("Relate features we rely on", 1)[1].split("\n\n", 1)[0]
+    assert "How Relate found this" in feats and "REQUIRES*0.." in feats

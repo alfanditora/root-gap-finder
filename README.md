@@ -14,6 +14,33 @@ is anchored to the **Common Core State Standards for Mathematics** (CCSS); other
 > **Same score, different gap.** In the demo class, S001 and S003 both get 33 of 36 right. A score cannot tell them
 > apart. S001 is missing *adding fractions with different denominators* (F10); S003 is missing *common multiples* (F05).
 
+## Visual explanation
+
+Run `rootgap serve --db data/classes.rl` and open http://127.0.0.1:8000. The home page shows one class at a time
+(11A by default) with a summary strip. Every picture below is drawn by the server as plain SVG from the same query
+results the text comes from: no scripts, no outside files, so it works offline and prints.
+
+**Evidence path diagram on every reteach group.** Left to right: the wrong answer, the misconception it suggests, the
+skill it was on, then down through earlier skills to the root (thick border). Up to three paths are drawn, the ones
+seen in the most students; the rest stay as a text list under "+N more paths". Boxes are coloured by pack with an
+Okabe-Ito palette and also carry the skill code and the pack name, so colour is never the only signal. Here class 11A's
+group for F03 shows the cross-pack path T04 > A05 > F03 (trig, then algebra, then fractions):
+
+![Reteach group F03 for class 11A with its evidence path diagram](assets/screens/plan-11A-group-F03.png)
+
+**Class skill map** (`/map?class=11A`). Skills as a left-to-right layered map: a skill's column is the length of its
+longest prerequisite chain, and a line means "needs". The darker the box, the more students in the class whose likely
+root is that skill (the number is in the circle). It shows the class's roots and the skills they need, with a link to
+all 45 skills. Clicking a dark box opens its reteach group.
+
+![Class skill map for class 11A](assets/screens/map-11A-1440.png)
+
+**How Relate found this.** Each group has a fold-out box with the real Cypher queries from `rootgap/diagnose.py` (the
+page prints the same constants the code runs, and a test checks this), the store file, its live node and relationship
+counts, and the Relate features each query uses.
+
+![The How Relate found this box](assets/screens/how-relate-found-this.png)
+
 ## Read this first (limits)
 - **The fraction skill pack is an unreviewed draft** written by Claude, and so are the decimal and percent packs. Their
   curriculum anchors (CCSS Math codes) are our own mapping, and no teacher has checked them. Do not use them in a
@@ -111,8 +138,12 @@ We chose single files because they are easy to ship in a repo and easy for a jud
 
 Relate features we rely on (checked by `python scripts/verify_relate.py` and by the tests):
 - **Variable-length paths and `EXISTS { ... }` subqueries** to find root skills: candidate skills with no other candidate
-  below them along `REQUIRES*` (`rootgap/diagnose.py`).
-- **`shortestPath`** to build the evidence path from a wrong answer's skill down to the root.
+  below them along `REQUIRES*` (`rootgap/diagnose.py`). The reteach plan shows this query, the answers query (multi-hop
+  match with `OPTIONAL MATCH` and parameters) and the path query under "How Relate found this", with live `count()`
+  totals of the store's nodes and relationships. The skill map uses `REQUIRES*0..` to keep the class's roots and the
+  skills they need.
+- **`shortestPath`** to build the evidence path from a wrong answer's skill down to the root; the plan page draws each
+  path as an SVG diagram.
 - **Loop check** with `EXISTS { MATCH (s)-[:REQUIRES*1..]->(s) }` in the pack checker.
 - **Full-text indexes** (`db.index.fulltext.queryNodes`) for question search, on skills and on question text.
 - **Uniqueness constraints** on every id (`Student.code` for students) and `UNWIND $rows ... MERGE` loading, so loading
