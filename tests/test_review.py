@@ -18,8 +18,8 @@ def table_rows():
 def test_review_table_is_up_to_date_with_the_packs():
     out = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "option_table.py"), "--stdout"],
                          capture_output=True, text=True, check=True).stdout
-    with open(TABLE, encoding="utf-8", newline="") as f:
-        assert f.read() == out
+    with open(TABLE, encoding="utf-8", newline="") as f:          # line endings may differ after a git checkout
+        assert f.read().replace("\r\n", "\n") == out.replace("\r\n", "\n")
     rows = list(csv.DictReader(io.StringIO(out)))
     assert {r["pack"] for r in rows} == {"fractions", "decimals", "percent", "algebra", "trig", "complex"}
     for r in rows:
