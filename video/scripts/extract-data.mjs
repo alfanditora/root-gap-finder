@@ -78,12 +78,15 @@ const limitPara = (readme.match(/\*\*What the demo classes also showed[^]*?\n\n/
 const limitSentence = stripMd((limitPara.match(/The rules \*\*cannot tell\*\*[^.]*\./) ?? fail("no 'cannot tell' sentence"))[0]).replace(/\s+/g, " ");
 const guesserCount = stripMd((limitPara.match(/\*\*guesser\*\* \(([^)]+)\)/) ?? fail("no guesser count"))[1]);
 
-// --- Relate features: the bold names in the README list ---
+// --- Relate features: the bold names in the README list, keeping only Relate's own capabilities (not our design
+// choices such as the loop check, the single-threaded server or sessions on a relationship property) ---
 const featSection = (readme.split("Relate features we rely on")[1] ?? fail("no Relate features list")).split("\n\n")[0];
+const RELATE_CAPABILITIES = ["Variable-length paths and EXISTS", "shortestPath", "Full-text indexes", "Uniqueness constraints", "Transactions"];
 const features = [...featSection.matchAll(/^- (?:A )?(?:\*\*([^*]+)\*\*|([^,.:]+))/gm)]
   .map((m) => stripMd(m[1] ?? m[2]))
-  .map((f) => f.replace(/\s*\(`?db\.index.*$/, ""));
-if (features.length < 6) fail("too few Relate features found");
+  .map((f) => f.replace(/\s*\(`?db\.index.*$/, ""))
+  .filter((f) => RELATE_CAPABILITIES.some((c) => f.startsWith(c)));
+if (features.length !== RELATE_CAPABILITIES.length) fail(`Relate capabilities missing from the README list: ${features.join(", ")}`);
 
 // --- stores (.rl) named in "How Relate is used" ---
 const relSection = readme.split("## How Relate is used")[1].split("\n## ")[0];

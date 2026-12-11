@@ -262,7 +262,7 @@ const S6: React.FC<{ len: number }> = ({ len }) => {
       [3.5, "With our default rule, the simple count finds the planted root more often."],
       [7, `With --rank top: ${F.top[0]} vs ${F.simple[0]} on fractions, ${P.top[0]} vs ${P.simple[0]} on six packs.`],
       [10.5, "Made-up data that favours ranking. Not proof for a real classroom."],
-      [13, "Limit: it cannot yet tell a guesser from a real gap."],
+      [13, "Known limit: it cannot tell guessing from a real gap."],
     ]}>
       <div style={{ position: "absolute", top: 20, left: 120, right: 120, fontSize: 32, lineHeight: 1.25, color: C.soft }}>Held-out seeds 4-5 from the README: made-up students with one planted root each. Simple = reteach the skill with the most wrong answers.</div>
       <table style={{ position: "absolute", top: 110, left: 120, borderCollapse: "collapse", background: C.card }}>
@@ -300,12 +300,12 @@ const S6: React.FC<{ len: number }> = ({ len }) => {
   );
 };
 
-// ---------- 7. Relate features, credits ----------
+// ---------- 7. How we used Relate, credits ----------
 const S7: React.FC<{ len: number }> = ({ len }) => {
   const f = useCurrentFrame();
   return (
     <Scene len={len} captions={[[0, `Made-up students. New packs not teacher-reviewed. ${data.license}.`]]}>
-      <div style={{ position: "absolute", top: 30, left: 120, fontSize: 54, fontWeight: 800 }}>Relate features used</div>
+      <div style={{ position: "absolute", top: 30, left: 120, fontSize: 54, fontWeight: 800 }}>How we used Relate</div>
       <div style={{ position: "absolute", top: 120, left: 120, right: 120, columnCount: 2, columnGap: 60, fontSize: 38, lineHeight: 1.5 }}>
         {data.features.map((x) => <div key={x} style={{ breakInside: "avoid" }}>- {/^[a-z]+[A-Z]/.test(x) ? x : x[0].toUpperCase() + x.slice(1)}</div>)}
       </div>
