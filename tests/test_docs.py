@@ -300,3 +300,9 @@ def test_readme_says_some_links_fit_loosely():
     first = read("README.md").split("## Read this first")[1].split("\n## ")[0]
     assert "fit only loosely" in first and "docs/review/option_misconception_table.csv" in first
     assert "no teacher has" in first.lower()
+
+
+def test_readme_states_the_relate_mode_plainly():
+    sec = read("README.md").split("## How Relate is used")[1].split("\n## ")[0]
+    assert "Relate mode: single file" in sec and "`data/classes.rl`" in sec
+    assert "persists" in sec and "back up" in sec

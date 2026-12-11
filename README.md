@@ -148,6 +148,8 @@ and "no gap found" came out as planted, but the planted profiles were written to
 of the code, not evidence that it works in a classroom.
 
 ## How Relate is used
+**Relate mode: single file.** The demo store is `data/classes.rl`. A teacher's class data persists in that one file
+between sessions, and it is easy to copy, back up and inspect.
 Everything lives in Relate stores, each a **single `.rl` file**: `data/fractions.rl` (fraction pack and the 10-student demo),
 `data/classes.rl` (all six packs, classes 5A, 5B, 6A and 11A, with retests of 6A and 11A) and `data/eedi.rl` (the Eedi reference layer, kept apart).
 We chose single files because they are easy to ship in a repo and easy for a judge to open and inspect, with no server to run.
