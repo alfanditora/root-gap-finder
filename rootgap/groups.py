@@ -40,6 +40,7 @@ class ClassView:
     no_gap: list = field(default_factory=list)
     no_answers: list = field(default_factory=list)
     students: list = field(default_factory=list)
+    very_low: list = field(default_factory=list)    # below 40% right: check by hand before reteaching
 
 
 def _reason(finding):
@@ -86,6 +87,8 @@ def class_view(db, session="default", class_name=None):
             continue
         d = dg.diagnose(code)
         view.students.append(StudentRow(code, d.score, d.answered, d.outcome, d.likely_roots))
+        if d.very_low:
+            view.very_low.append(code)
         if d.outcome == "no_gap":
             view.no_gap.append(code)
         for f in d.findings:

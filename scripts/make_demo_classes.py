@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from rootgap.pack import read_all_packs, read_pack  # noqa: E402
-from rootgap.synth import DEFAULT_SEED, generate_classes, generate_grade11, generate_retest  # noqa: E402
+from rootgap.synth import DEFAULT_SEED, G11_SEED, generate_classes, generate_grade11, generate_retest  # noqa: E402
 
 OUT = os.path.join(ROOT, "examples", "classes")
 
@@ -33,5 +33,8 @@ if __name__ == "__main__":
     g_rows, g_profiles = generate_grade11(read_all_packs(os.path.join(ROOT, "packs")))
     write(g_rows, os.path.join(OUT, "grade11_answers.csv"))
     write(g_profiles, os.path.join(OUT, "grade11_profiles.csv"))
+    # Demo retest of 11A after reteaching: two students keep their root, one gets a new root, the rest clear it.
+    write(generate_retest(read_all_packs(os.path.join(ROOT, "packs")), g_profiles, "11A", G11_SEED, stuck_n=2, moved_n=1),
+          os.path.join(OUT, "retest_11A.csv"))
     print(f"Wrote {len(g_profiles)} made-up Grade 11 students, {len(g_rows)} answers")
     print(f"Wrote {len(profiles)} made-up students, {len(rows)} answers to {OUT} (seed {seed})")

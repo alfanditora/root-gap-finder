@@ -101,6 +101,9 @@ class Finding:
     score: int = 0                    # distinct wrong options in the evidence
 
 
+VERY_LOW = 0.4
+
+
 @dataclass
 class Diagnosis:
     student: str
@@ -109,6 +112,11 @@ class Diagnosis:
     score: int = 0
     statuses: dict = field(default_factory=dict)    # skill id -> Tally
     findings: list = field(default_factory=list)
+
+    @property
+    def very_low(self):
+        """Below VERY_LOW of the answers right: guessing or a bad day is as likely as a gap, so check by hand."""
+        return self.answered > 0 and self.score < VERY_LOW * self.answered
 
     @property
     def likely_roots(self):

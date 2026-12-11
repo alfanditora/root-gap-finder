@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from . import db as rdb
 from .diagnose import LIKELY, WEAKER, Diagnoser
-from .report import format_followup
+from .report import LOW_NOTE, format_followup
 from .visual import FONT_STACK, legend_html, path_svg
 
 REFORM_LINE = ("These groups come from one quiz. Re-form them as skills improve: re-test after reteaching "
@@ -67,6 +67,7 @@ class Plan:
     no_gap: list = field(default_factory=list)
     no_answers: list = field(default_factory=list)
     names: dict = field(default_factory=dict)       # skill id -> name, for every skill in the store
+    very_low: list = field(default_factory=list)    # students with below 40% right: check by hand first
 
 
 def class_names(db):
@@ -84,6 +85,8 @@ def build_plan(db, class_name, session="default"):
     found = {}                                        # root -> {code: finding}
     for code in codes:
         d = dg.diagnose(code)
+        if d.very_low:
+            plan.very_low.append(code)
         if d.outcome == "no_answers":
             plan.no_answers.append(code)
             continue
@@ -191,6 +194,7 @@ h1{font-size:1.5rem;margin:0 0 .25rem}h2{font-size:1.15rem;margin:1.5rem 0 .4rem
 .codes{font-weight:700;letter-spacing:.02em}.muted{color:#52606d}
 table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #d9e2ec;padding:.3rem .4rem;text-align:left;vertical-align:top}
 .note{background:#fff4d6;border:1px solid #f0d28a;border-radius:8px;padding:.5rem .75rem;margin:1rem 0}
+.card.lowscore{background:#fff4d6;border:1px solid #f0d28a;border-left:6px solid #b7791f;border-radius:8px;padding:.5rem .75rem;margin:1rem 0}
 @media print{body{margin:0;max-width:none;font-size:12px}.noprint{display:none}a{color:inherit;text-decoration:none}}
 """).replace("FONTSTACK", FONT_STACK)
 
@@ -222,6 +226,23 @@ def group_card_html(n, g, names, link, how=""):
             + f"<h3>Start with these pack questions</h3><ul>{qs}</ul>{how}</section>")
 
 
+def split_groups(groups):
+    """Groups with 2+ students (worth a reteach lesson), then one-student groups (individual follow-up)."""
+    return [g for g in groups if len(g.students) > 1], [g for g in groups if len(g.students) == 1]
+
+
+def individual_open(single):
+    n = len({c for g in single for c in g.students})
+    return (f'<details class="individual"><summary>Individual follow-up ({n} student{"s" if n != 1 else ""})</summary>'
+            '<p class="muted">Each of these skills is the likely gap for one student only.</p>')
+
+
+def low_note_html(codes, link):
+    return (f'<div class="card lowscore" role="note"><strong>{esc(LOW_NOTE)}:</strong> '
+            f'{", ".join(link(c) for c in codes)}. <span class="muted">Under 40% right: guessing or a bad day explains '
+            "this as well as a skill gap.</span></div>")
+
+
 def plan_body_html(p, links=False, names=None, how=""):
     def code(c):
         return f'<a href="/student/{esc(c)}">{esc(c)}</a>' if links else esc(c)
@@ -231,10 +252,17 @@ def plan_body_html(p, links=False, names=None, how=""):
            '<p class="lead">Groups are named by the skill to reteach. Each diagram reads left to right: a wrong answer, '
            "the misconception it suggests, the skill it was on, then down through earlier skills to the root to reteach first.</p>",
            legend_html()]
+    if p.very_low:
+        out.append(low_note_html(p.very_low, code))
     if not p.groups:
         out.append("<p>No reteach groups: no likely gap was found yet.</p>")
-    for n, g in enumerate(p.groups, start=1):
+    shared, single = split_groups(p.groups)
+    for n, g in enumerate(shared, start=1):
         out.append(group_card_html(n, g, names, code, how))
+    if single:
+        out.append(individual_open(single)
+                   + "".join(group_card_html(n, g, names, code, how) for n, g in enumerate(single, start=len(shared) + 1))
+                   + "</details>")
     if p.not_sure:
         items = "".join(
             f'<li class="ns"><div class="ns-who">{code(n.student)} <span class="muted">possible starting point: '
@@ -254,4 +282,6 @@ def plan_body_html(p, links=False, names=None, how=""):
 def plan_html(p):
     """A standalone page to print or save: no scripts, no outside files, student codes only."""
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Reteach plan - Class {esc(p.class_name)}'
-            f"</title><style>{PRINT_CSS}</style></head><body>{plan_body_html(p)}</body></html>")
+            f"</title><style>{PRINT_CSS}</style></head><body>"
+            + plan_body_html(p).replace('<details class="individual">', '<details class="individual" open>')   # on paper
+            + "</body></html>")

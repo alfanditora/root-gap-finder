@@ -15,6 +15,9 @@ MIXED = re.compile(r"\d+\s+\d+\s*/\s*\d+")
 PLUS = re.compile(r"(?<=[\d)])\s*\+\s*(?=[\d(])")
 MINUS = re.compile(r"(?<=[\d)])\s*[-\u2212\u2013\u2014]\s*(?=[\d(])")
 TIMES = re.compile(r"(?<=[\d)])\s*[x\u00d7*]\s*(?=[\d(])")
+LETTER = re.compile(r"(?<![a-z])[a-z](?![a-z])")       # a single-letter unknown such as x in "3x - 4 = 11"
+SQUARED = re.compile(r"\^\s*2|squared")
+TRIG = re.compile(r"\b(sin|cos|tan)\b")
 
 # word -> words sent to the index (the word itself is kept when it is also in a skill's keywords)
 WORD_MAP = {
@@ -91,6 +94,7 @@ def normalize(text):
         rest = FRACTION.sub(" ", t)
         if len(fractions) == 1 and re.search(r"\d+", rest):
             out += ["whole", "number"]
+    out += equation_words(t)
     if DECIMAL.search(t):
         out.append("decimal")
     if MIXED.search(t):
@@ -103,6 +107,25 @@ def normalize(text):
             seen.add(w)
             result.append(w)
     return Normalized(result)
+
+
+def equation_words(t):
+    """Words for an equation or inequality in one letter, taken from the skill names they match:
+    "x + 5 = 12" -> equation, step (One- and two-step equations); "5x + 2 = 3x + 10" -> equation, both, side."""
+    sides = re.split(r"<=|>=|=|<|>", TRIG.sub(" ", t))
+    if len(sides) < 2:
+        return []
+    letters = [set(LETTER.findall(side)) - {"a", "i"} for side in sides]
+    if not any(letters):
+        return []
+    found = ["inequality"] if re.search(r"[<>]", t) else ["equation"]
+    if SQUARED.search(t):
+        return found + ["quadratic"]
+    if TRIG.search(t):
+        return found
+    if len([s for s in letters if s]) > 1:
+        return found + ["both", "side"]
+    return found + ["step"]
 
 
 def list_skills(db):
@@ -121,9 +144,12 @@ def search(db, text, limit=3):
     for r in rdb.run(db, "CALL db.index.fulltext.queryNodes('skill_text', $q) YIELD node, score "
                          "RETURN node.id AS id, score", {"q": q}):
         score[r["id"]] = score.get(r["id"], 0.0) + r["score"]
+    best_question = {}
     for r in rdb.run(db, "CALL db.index.fulltext.queryNodes('question_text', $q) YIELD node, score "
                          "MATCH (node)-[:TESTS]->(s:Skill) RETURN s.id AS id, score", {"q": q}):
-        score[r["id"]] = score.get(r["id"], 0.0) + 0.3 * r["score"]      # question wording counts less than skill words
+        best_question[r["id"]] = max(best_question.get(r["id"], 0.0), r["score"])
+    for sid, sc in best_question.items():          # the best-matching question only: a skill with many similar
+        score[sid] = score.get(sid, 0.0) + 0.3 * sc     # questions should not win on numbers; wording counts less
     names = {s["id"]: s["name"] for s in every}
     ranked = sorted(score.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]
     suggestions = [Suggestion(sid, names[sid], round(sc, 3)) for sid, sc in ranked]

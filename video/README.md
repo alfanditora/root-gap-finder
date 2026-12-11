@@ -17,8 +17,9 @@ Needs Node 18+ and the Python app installed (see the main README).
 cd video
 npm install
 npx playwright install chromium
-npm run screens          # home, class view, 11A plan, skill map (1440 and 1920), print: ../assets/screens/
+npm run screens          # home, class view, 11A plan, skill map, retest, enter answers, low-score student, print: ../assets/screens/
                          # it also fails if any SVG label is cut off or overlapping, or a page scrolls sideways
+node scripts/write_paths.mjs http://127.0.0.1:8766   # clicks every write path; run it on a server over a COPY of the store
 
 # 2. Make the background sound (Python standard library only): public/ambient.wav, 100 s
 python scripts/make-ambient.py

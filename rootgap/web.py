@@ -18,12 +18,12 @@ from .groups import class_view
 from .pack import CLASS_NAME, STUDENT_CODE, AnswerError, load_answers
 from .diagnose import QUERIES
 from .groups import class_codes
-from .plan import PACKS_LINE, build_plan, class_names, plan_body_html, plan_csv
-from .visual import FONT_STACK, MONO_STACK, legend_html, map_svg
+from .plan import PACKS_LINE, build_plan, class_names, individual_open, low_note_html, plan_body_html, plan_csv, split_groups
+from .visual import FONT_STACK, MONO_STACK, PACKS, legend_html, map_svg, pack_of
 from .quiz import QuizError, add_quiz, format_coverage, parse_quiz, suggest
 from .retest import WORDS, _names, compare, sessions
 from .search import list_skills
-from .report import STATUS_WORDS, group_evidence, source_note
+from .report import EVIDENCE_SHOWN, LOW_NOTE, STATUS_WORDS, group_evidence, source_note
 from .search import search, skill_context
 
 MAX_BODY = 1_000_000
@@ -51,7 +51,7 @@ CSS = """
 --t-sm:.875rem;--t-base:1rem;--t-md:1.125rem;--t-lg:1.375rem;--t-xl:1.75rem;--r:10px}
 *{box-sizing:border-box}body{margin:0;font-size:var(--t-base);line-height:1.5;font-family:FONTSTACK;color:var(--ink);background:var(--bg)}
 header{background:#fff;border-bottom:1px solid var(--line)}
-.wrap{max-width:76rem;margin:0 auto;padding:0 var(--s4)}.wrap.wide{max-width:120rem}
+.wrap{max-width:76rem;margin:0 auto;padding:0 var(--s4)}
 header .wrap{display:flex;gap:var(--s5);align-items:center;flex-wrap:wrap;min-height:3.5rem}
 header strong{font-size:var(--t-md)}nav a{margin-right:var(--s4);color:var(--accent);font-weight:600;text-decoration:none}
 nav a[aria-current]{text-decoration:underline;text-underline-offset:.35em}
@@ -62,7 +62,9 @@ h4{font-size:var(--t-sm);margin:var(--s3) 0 var(--s1)}
 .lead{color:var(--muted);margin:var(--s1) 0 var(--s4);max-width:52rem}
 .banner{background:var(--warnbg);color:var(--warn);border:1px solid #f0d28a;border-radius:8px;padding:var(--s2) var(--s3);margin:var(--s4) 0;font-size:var(--t-sm)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);margin:var(--s3) 0}
-.card.likely{border-left:6px solid var(--accent)}.card.unsure{border-left:6px solid #b7791f}
+.card.likely{border-left:6px solid var(--accent)}.card.unsure{border-left:6px solid #b7791f}.card.lowscore{border-left:6px solid #b7791f;background:#fff8e6}
+details.individual{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:var(--s2) var(--s4);margin:var(--s4) 0}
+details.individual>summary{color:var(--ink);font-size:var(--t-md)}
 .action{font-weight:700;margin:0 0 var(--s2)}.tag{display:inline-block;background:var(--soft);color:var(--accent);border-radius:999px;padding:0 .6rem;font-size:var(--t-sm);font-weight:600}
 .tag.sure{background:var(--warnbg);color:var(--warn)}
 table{border-collapse:collapse;width:100%;background:#fff}th,td{border-bottom:1px solid var(--line);padding:.4rem .5rem;text-align:left;vertical-align:top;font-size:.95rem}
@@ -123,8 +125,8 @@ def page(title, body, status=200, active=""):
     doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} - Root Gap Finder</title><style>{CSS}</style></head><body>
 <header><div class="wrap"><strong>Root Gap Finder</strong><nav>{nav}</nav></div></header>
-<main class="wrap{" wide" if active == "map" else ""}">{body}</main>
-<footer class="wrap{' wide' if active == 'map' else ''}">{esc(PACKS_LINE)} Results are likely gaps to check, not labels for students. Use student codes, never names.
+<main class="wrap">{body}</main>
+<footer class="wrap">{esc(PACKS_LINE)} Results are likely gaps to check, not labels for students. Use student codes, never names.
 Made-up demo students.</footer></body></html>"""
     return Response(status, doc.encode("utf-8"), {"Content-Type": "text/html; charset=utf-8"})
 
@@ -234,7 +236,7 @@ class App:
             if path == "/map":
                 return self.map_page((query.get("class") or [""])[0], bool((query.get("all") or [""])[0]))
             if path == "/enter":
-                return self.enter_form()
+                return self.enter_form(query.get("pack") or ())
             if path == "/plan":
                 return self.plan_page((query.get("class") or [""])[0])
             if path == "/quiz":
@@ -281,11 +283,18 @@ class App:
             out.append('<h2 id="class">Class view</h2><p class="lead">Which earlier skill to reteach first, from the answers entered so far.</p>')
         if not v.students:
             out.append('<div class="card">No answers yet. <a href="/enter">Enter a student\'s answers</a> or paste a CSV below.</div>')
+        if v.very_low:
+            out.append(low_note_html(v.very_low, student_link))
         if v.groups:
             out.append("<h2>Reteach groups</h2>")
-            for g in v.groups:
+            shared, single = split_groups(v.groups)
+
+            def card(g):
                 rows = "".join(f"<li>{student_link(c)} <span class=\"muted\">- {esc(g.reasons[c])}</span></li>" for c in g.students)
-                out.append(f'<div class="card likely"><p class="action">{esc(g.action)}</p><ul>{rows}</ul></div>')
+                return f'<div class="card likely"><p class="action">{esc(g.action)}</p><ul>{rows}</ul></div>'
+            out += [card(g) for g in shared]
+            if single:
+                out.append(individual_open(single) + "".join(card(g) for g in single) + "</details>")
         if v.not_sure:
             out.append('<section class="notsure"><h2>Not sure yet</h2><p>Do not reteach these yet. Ask the follow-up question first.</p>')
             rows = "".join(
@@ -355,6 +364,9 @@ class App:
                        '<a href="/enter">Enter answers</a>.</div>')
             return page(f"Student {code}", "".join(out), active="class")
         out.append(f'<p class="lead">{d.score} of {d.answered} answers right.</p>')
+        if d.very_low:
+            out.append(f'<div class="card lowscore" role="note"><strong>{esc(LOW_NOTE)}.</strong> Under 40% right: '
+                       "guessing or a bad day explains this as well as a skill gap.</div>")
         if d.outcome == "no_gap":
             out.append('<div class="card">No gap found. Every skill with answers looks fine.</div>')
         for f in d.findings:
@@ -377,15 +389,19 @@ class App:
                                 f"{esc(f.followup.question_text)} <span class=\"muted\">- {esc(f.followup.reason)}</span></p>")
                 else:
                     body.append("<p><strong>No question left in the pack for this. Please check by hand.</strong></p>")
-            rows = "".join(
+            rows = [
                 f"<tr><td>{esc(g['e'].question_id)}: {esc(g['e'].question_text)}</td>"
                 f"<td>{esc(g['e'].chosen_label)}: {esc(g['e'].chosen_text)}</td>"
                 f"<td>{esc(g['e'].misconception or 'no known misconception')}{source_html(g['e'])}</td>"
                 f"<td>{' | '.join(esc(p) for p in g['paths'])}{curriculum_html(g['curriculum'])}</td></tr>"
-                for g in group_evidence(f.evidence, f.anchors))
+                for g in group_evidence(f.evidence, f.anchors)]
+            head = ('<table><thead><tr><th>Question</th><th>Chose</th><th>Misconception</th>'
+                    '<th>Skill path to the root</th></tr></thead><tbody>')
             body.append("<h3>Evidence</h3><p class=\"muted\">Wrong answer, the misconception it suggests, and the skill path down to the root.</p>"
-                        '<table><thead><tr><th>Question</th><th>Chose</th><th>Misconception</th><th>Skill path to the root</th></tr></thead>'
-                        f"<tbody>{rows}</tbody></table>")
+                        f"{head}{''.join(rows[:EVIDENCE_SHOWN])}</tbody></table>")
+            if len(rows) > EVIDENCE_SHOWN:
+                body.append(f'<details class="more"><summary>Show all {len(rows)} rows</summary>'
+                            f"{head}{''.join(rows[EVIDENCE_SHOWN:])}</tbody></table></details>")
             out.append(f'<div class="card {"likely" if likely else "unsure"}">{"".join(body)}</div>')
         skill_rows = "".join(
             f"<tr><td>{esc(sid)} {esc(dg.names[sid])}</td><td>{t.right}</td><td>{t.wrong}</td><td>{esc(STATUS_WORDS[t.status])}</td></tr>"
@@ -394,17 +410,36 @@ class App:
                    f"<th>Wrong</th><th>Status</th></tr></thead><tbody>{skill_rows}</tbody></table></details>")
         return page(f"Student {code}", "".join(out), active="class")
 
-    def enter_form(self):
-        rows = rdb.run(self.db, "MATCH (q:Question)-[:HAS_OPTION]->(o:Option) "
-                                "RETURN q.id AS qid, q.text AS qtext, o.label AS label, o.text AS otext ORDER BY qid, label")
+    def enter_form(self, picked=()):
+        rows = rdb.run(self.db, "MATCH (s:Skill)<-[:TESTS]-(q:Question)-[:HAS_OPTION]->(o:Option) "
+                                "RETURN s.id AS sid, q.id AS qid, q.text AS qtext, o.label AS label, o.text AS otext "
+                                "ORDER BY qid, label")
         questions = {}
         for r in rows:
-            questions.setdefault(r["qid"], {"text": r["qtext"], "options": []})["options"].append((r["label"], r["otext"]))
-        out = ['<h1>Enter answers</h1><p class="lead">One student at a time. Use a code such as S001: codes, not names. '
-               "You can leave a question blank.</p>"
-               '<form method="post" action="/enter"><label for="student">Student code</label><br>'
-               '<input type="text" id="student" name="student" maxlength="12" required pattern="[A-Za-z0-9_\\-]{1,12}" autocomplete="off">']
-        for qid, q in questions.items():
+            questions.setdefault(r["qid"], {"text": r["qtext"], "pack": pack_of(r["sid"]), "options": []})[
+                "options"].append((r["label"], r["otext"]))
+        order = [p["name"] for p in PACKS.values()] + ["other"]
+        packs = sorted({q["pack"] for q in questions.values()}, key=order.index)
+        if "all" in picked:
+            chosen = set(packs)
+        else:
+            chosen = {p for p in picked if p in packs} or set(packs[:1])     # default: one pack, so the form stays short
+        boxes = "".join(f'<label><input type="checkbox" name="pack" value="{esc(p)}"{" checked" if p in chosen else ""}> '
+                        f'{esc(p)}</label> ' for p in packs)
+        out = ['<h1>Enter answers</h1><p class="lead">One student at a time. Use a code such as 11A02: codes, not names. '
+               "You can leave a question blank.</p>"]
+        if len(packs) > 1:
+            out.append('<form method="get" action="/enter" class="picker"><span>Show questions from:</span> ' + boxes +
+                       '<button type="submit">Show</button> <a href="/enter?pack=all">Select all packs</a></form>')
+        out.append('<form method="post" action="/enter"><label for="student">Student code</label><br>'
+                   '<input type="text" id="student" name="student" maxlength="12" required pattern="[A-Za-z0-9_\\-]{1,12}" '
+                   'autocomplete="off" placeholder="11A02"><br>'
+                   '<label for="class_name">Class name (optional)</label><br>'
+                   '<input type="text" id="class_name" name="class_name" maxlength="12" pattern="[A-Za-z0-9_\\-]{1,12}" '
+                   'autocomplete="off" placeholder="11A">')
+        shown = [(qid, q) for qid, q in questions.items() if q["pack"] in chosen]
+        out.append(f'<p class="lead">{len(shown)} questions shown, from: {esc(", ".join(p for p in packs if p in chosen))}.</p>')
+        for qid, q in shown:
             opts = "".join(f'<label><input type="radio" name="q_{esc(qid)}" value="{esc(l)}"> {esc(l)}. {esc(t)}</label>'
                            for l, t in q["options"])
             out.append(f"<fieldset><legend>{esc(qid)}: {esc(q['text'])}</legend>{opts}</fieldset>")
@@ -476,7 +511,11 @@ class App:
             f"<td>{skills(c.not_retested) or '-'}</td></tr>"
             for c in changes if c.before or c.new)
         title = f"Retest: {after} compared with {before}" + (f", Class {cls}" if cls else "")
-        body = (f"<h1>{esc(title)}</h1><p class=\"lead\">Each session is judged on its own answers. A skill with no "
+        demo = ""
+        if self.store_name.endswith("data/classes.rl") and after == "retest":     # the shipped demo store
+            demo = ('<div class="card unsure" role="note"><strong>Demo data: made-up retest answers</strong> '
+                    "(examples/classes/retest_6A.csv and retest_11A.csv), not real students.</div>")
+        body = (f"<h1>{esc(title)}</h1>{demo}<p class=\"lead\">Each session is judged on its own answers. A skill with no "
                 "retest answer is listed as not retested, never as cleared.</p>"
                 "<table><thead><tr><th>Student</th><th>Cleared</th><th>Remaining</th><th>New</th><th>Not retested</th>"
                 f"</tr></thead><tbody>{rows}</tbody></table>")
@@ -561,7 +600,8 @@ class App:
     # ------------------------------------------------------------------ forms
     def post_enter(self, form):
         code = (form.get("student") or [""])[0].strip()
-        rows = [{"student_code": code, "question_id": k[2:], "label": v[0]}
+        cls = (form.get("class_name") or [""])[0].strip()
+        rows = [{"student_code": code, "question_id": k[2:], "label": v[0], "class_name": cls}
                 for k, v in form.items() if k.startswith("q_") and v and v[0]]
         if not rows:
             return error_page("Pick at least one answer before saving.")

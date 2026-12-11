@@ -150,11 +150,12 @@ def _one(kind, rng, pack, ans, skills, prereqs):
     raise ValueError(kind)
 
 
-def generate_retest(pack, profiles, class_name="6A", seed=DEFAULT_SEED):
+def generate_retest(pack, profiles, class_name="6A", seed=DEFAULT_SEED, stuck_n=2, moved_n=2):
     """Made-up retest answers after reteaching, for students with planted roots in one class.
 
-    The retest asks the questions on each planted root and on the skills that directly need it. Two students still get
-    the root wrong (remaining), two now get it right but miss a later skill (new), the rest get everything right (cleared).
+    The retest asks the questions on each planted root and on the skills that directly need it. `stuck_n` students still
+    get the root wrong (remaining), `moved_n` now get it right but miss a later skill (new), the rest get everything
+    right (cleared).
     """
     rng = random.Random(seed + 1)
     ans = _Answers(pack)
@@ -162,11 +163,11 @@ def generate_retest(pack, profiles, class_name="6A", seed=DEFAULT_SEED):
     for r in pack.requires:
         needs.setdefault(r["requires_id"], []).append(r["skill_id"])
     students = [p for p in profiles if p["class_name"] == class_name and p["planted_roots"]
-                and p["profile"] in ("one_root", "two_roots", "pair")]
+                and p["profile"] in ("one_root", "two_roots", "pair", "cross_pack")]
     rng.shuffle(students)
     movers = [p for p in students if all(needs.get(r) for r in p["planted_roots"].split())]
-    moved = movers[:2]
-    stuck = [p for p in students if p not in moved][:2]
+    moved = movers[:moved_n]
+    stuck = [p for p in students if p not in moved][:stuck_n]
     rows = []
     for p in sorted(students, key=lambda p: p["student_code"]):
         roots = p["planted_roots"].split()

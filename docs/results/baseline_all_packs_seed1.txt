@@ -5,7 +5,7 @@ Each student has one planted root gap. Higher is better on the first row, lower 
 planted root found                         243 (27.0%)           408 (45.3%)
 wrong root named                           587 (65.2%)           492 (54.7%)
 not sure yet / no root named                70 ( 7.8%)             0 ( 0.0%)
-planted root among the likely roots        597 (66.3%)   (ours only; extra roots allowed)
+planted root among the likely roots        598 (66.4%)   (ours only; extra roots allowed)
 
 Found per planted root (ours / most wrong answers), out of 20 each:
   A01:   9 /  13

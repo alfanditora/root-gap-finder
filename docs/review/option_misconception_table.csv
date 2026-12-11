@@ -1,0 +1,525 @@
+pack,question_id,question_text,option,option_text,correct,misconception_id,misconception,hinders_skill
+fractions,F01Q1,A chocolate bar is split into 5 equal pieces. 3 pieces are eaten. What fraction was eaten?,A,3/5,yes,,,
+fractions,F01Q1,A chocolate bar is split into 5 equal pieces. 3 pieces are eaten. What fraction was eaten?,B,3/2,no,M05,Compares the shaded parts with the unshaded parts instead of with the whole (3 of 5 shaded -> 3/2),F01
+fractions,F01Q1,A chocolate bar is split into 5 equal pieces. 3 pieces are eaten. What fraction was eaten?,C,5/3,no,M06,Writes the denominator on top and the numerator at the bottom (swaps the two numbers),F01
+fractions,F01Q1,A chocolate bar is split into 5 equal pieces. 3 pieces are eaten. What fraction was eaten?,D,2/5,no,,,
+fractions,F01Q2,"A rectangle is cut into 4 parts, but the parts are not all the same size. 1 part is shaded. Is the shaded part 1/4 of the rectangle?",A,"Yes, because there are 4 parts",no,M04,Does not see that the parts must be equal in size,F01
+fractions,F01Q2,"A rectangle is cut into 4 parts, but the parts are not all the same size. 1 part is shaded. Is the shaded part 1/4 of the rectangle?",B,"No, the parts must be equal for it to be 1/4",yes,,,
+fractions,F01Q2,"A rectangle is cut into 4 parts, but the parts are not all the same size. 1 part is shaded. Is the shaded part 1/4 of the rectangle?",C,"Yes, because 1 part is shaded",no,M04,Does not see that the parts must be equal in size,F01
+fractions,F01Q2,"A rectangle is cut into 4 parts, but the parts are not all the same size. 1 part is shaded. Is the shaded part 1/4 of the rectangle?",D,"No, it is 1/3",no,,,
+fractions,F01Q3,A pizza is cut into 8 equal slices. 6 slices are left. What fraction of the pizza is left?,A,6/8,yes,,,
+fractions,F01Q3,A pizza is cut into 8 equal slices. 6 slices are left. What fraction of the pizza is left?,B,6/2,no,M05,Compares the shaded parts with the unshaded parts instead of with the whole (3 of 5 shaded -> 3/2),F01
+fractions,F01Q3,A pizza is cut into 8 equal slices. 6 slices are left. What fraction of the pizza is left?,C,2/8,no,,,
+fractions,F01Q3,A pizza is cut into 8 equal slices. 6 slices are left. What fraction of the pizza is left?,D,8/6,no,M06,Writes the denominator on top and the numerator at the bottom (swaps the two numbers),F01
+fractions,F02Q1,A number line from 0 to 1 has 4 equal steps. The arrow points to the 3rd step mark after 0. Which fraction is it?,A,3/4,yes,,,
+fractions,F02Q1,A number line from 0 to 1 has 4 equal steps. The arrow points to the 3rd step mark after 0. Which fraction is it?,B,3/5,no,M07,Counts the marks on a number line instead of the equal steps,F02
+fractions,F02Q1,A number line from 0 to 1 has 4 equal steps. The arrow points to the 3rd step mark after 0. Which fraction is it?,C,1/4,no,,,
+fractions,F02Q1,A number line from 0 to 1 has 4 equal steps. The arrow points to the 3rd step mark after 0. Which fraction is it?,D,4/3,no,M06,Writes the denominator on top and the numerator at the bottom (swaps the two numbers),F01
+fractions,F02Q2,Which fraction is exactly halfway between 0 and 1 on the number line?,A,1/2,yes,,,
+fractions,F02Q2,Which fraction is exactly halfway between 0 and 1 on the number line?,B,1/4,no,,,
+fractions,F02Q2,Which fraction is exactly halfway between 0 and 1 on the number line?,C,2/1,no,M06,Writes the denominator on top and the numerator at the bottom (swaps the two numbers),F01
+fractions,F02Q2,Which fraction is exactly halfway between 0 and 1 on the number line?,D,2/3,no,,,
+fractions,F02Q3,A number line goes from 0 to 2. Each whole is split into 3 equal steps. Which fraction is 4 steps from 0?,A,4/3,yes,,,
+fractions,F02Q3,A number line goes from 0 to 2. Each whole is split into 3 equal steps. Which fraction is 4 steps from 0?,B,4/6,no,M08,"Uses the number of steps on the whole line as the denominator, not the steps in one whole",F02
+fractions,F02Q3,A number line goes from 0 to 2. Each whole is split into 3 equal steps. Which fraction is 4 steps from 0?,C,3/4,no,M06,Writes the denominator on top and the numerator at the bottom (swaps the two numbers),F01
+fractions,F02Q3,A number line goes from 0 to 2. Each whole is split into 3 equal steps. Which fraction is 4 steps from 0?,D,4/2,no,,,
+fractions,F03Q1,7 x 8 = ?,A,56,yes,,,
+fractions,F03Q1,7 x 8 = ?,B,15,no,M25,Adds instead of multiplying (7 x 8 = 15),F03
+fractions,F03Q1,7 x 8 = ?,C,54,no,,,
+fractions,F03Q1,7 x 8 = ?,D,49,no,,,
+fractions,F03Q2,48 / 6 = ?,A,8,yes,,,
+fractions,F03Q2,48 / 6 = ?,B,288,no,M26,Multiplies instead of dividing (48 / 6 = 288),F03
+fractions,F03Q2,48 / 6 = ?,C,7,no,,,
+fractions,F03Q2,48 / 6 = ?,D,9,no,,,
+fractions,F03Q3,9 x 6 = ?,A,54,yes,,,
+fractions,F03Q3,9 x 6 = ?,B,15,no,M25,Adds instead of multiplying (7 x 8 = 15),F03
+fractions,F03Q3,9 x 6 = ?,C,56,no,,,
+fractions,F03Q3,9 x 6 = ?,D,45,no,,,
+fractions,F04Q1,Which fraction is equal to 1/2?,A,2/4,yes,,,
+fractions,F04Q1,Which fraction is equal to 1/2?,B,2/3,no,M09,Adds the same number to the numerator and the denominator to make an equivalent fraction (1/2 = 2/3),F04
+fractions,F04Q1,Which fraction is equal to 1/2?,C,1/4,no,M10,Changes only the numerator or only the denominator to make an equivalent fraction (1/2 = 1/4),F04
+fractions,F04Q1,Which fraction is equal to 1/2?,D,1/3,no,,,
+fractions,F04Q2,2/3 = ?/12. What number goes in the box?,A,8,yes,,,
+fractions,F04Q2,2/3 = ?/12. What number goes in the box?,B,11,no,M09,Adds the same number to the numerator and the denominator to make an equivalent fraction (1/2 = 2/3),F04
+fractions,F04Q2,2/3 = ?/12. What number goes in the box?,C,2,no,M10,Changes only the numerator or only the denominator to make an equivalent fraction (1/2 = 1/4),F04
+fractions,F04Q2,2/3 = ?/12. What number goes in the box?,D,4,no,,,
+fractions,F04Q3,Which pair shows equal fractions?,A,3/4 = 6/8,yes,,,
+fractions,F04Q3,Which pair shows equal fractions?,B,3/4 = 4/5,no,M09,Adds the same number to the numerator and the denominator to make an equivalent fraction (1/2 = 2/3),F04
+fractions,F04Q3,Which pair shows equal fractions?,C,3/4 = 3/8,no,M10,Changes only the numerator or only the denominator to make an equivalent fraction (1/2 = 1/4),F04
+fractions,F04Q3,Which pair shows equal fractions?,D,3/4 = 6/9,no,M10,Changes only the numerator or only the denominator to make an equivalent fraction (1/2 = 1/4),F04
+fractions,F05Q1,What is the smallest number that is a multiple of both 4 and 6?,A,12,yes,,,
+fractions,F05Q1,What is the smallest number that is a multiple of both 4 and 6?,B,2,no,M12,Gives a common factor when asked for a common multiple,F05
+fractions,F05Q1,What is the smallest number that is a multiple of both 4 and 6?,C,24,no,M13,"Gives a common multiple that is not the smallest, for example the product of the two numbers",F05
+fractions,F05Q1,What is the smallest number that is a multiple of both 4 and 6?,D,10,no,,,
+fractions,F05Q2,Which number is a common multiple of 3 and 5?,A,15,yes,,,
+fractions,F05Q2,Which number is a common multiple of 3 and 5?,B,8,no,,,
+fractions,F05Q2,Which number is a common multiple of 3 and 5?,C,1,no,M12,Gives a common factor when asked for a common multiple,F05
+fractions,F05Q2,Which number is a common multiple of 3 and 5?,D,20,no,,,
+fractions,F05Q3,What is the lowest common multiple (LCM) of 6 and 8?,A,24,yes,,,
+fractions,F05Q3,What is the lowest common multiple (LCM) of 6 and 8?,B,48,no,M13,"Gives a common multiple that is not the smallest, for example the product of the two numbers",F05
+fractions,F05Q3,What is the lowest common multiple (LCM) of 6 and 8?,C,2,no,M12,Gives a common factor when asked for a common multiple,F05
+fractions,F05Q3,What is the lowest common multiple (LCM) of 6 and 8?,D,14,no,,,
+fractions,F06Q1,Simplify 6/8 to its lowest terms.,A,3/4,yes,,,
+fractions,F06Q1,Simplify 6/8 to its lowest terms.,B,3/8,no,M14,Divides only the numerator (or only the denominator) when simplifying (6/8 -> 3/8),F06
+fractions,F06Q1,Simplify 6/8 to its lowest terms.,C,1/2,no,,,
+fractions,F06Q1,Simplify 6/8 to its lowest terms.,D,2/4,no,M15,Subtracts the same number from the numerator and the denominator when simplifying (6/8 -> 2/4),F06
+fractions,F06Q2,Simplify 10/15 to its lowest terms.,A,2/3,yes,,,
+fractions,F06Q2,Simplify 10/15 to its lowest terms.,B,5/15,no,M14,Divides only the numerator (or only the denominator) when simplifying (6/8 -> 3/8),F06
+fractions,F06Q2,Simplify 10/15 to its lowest terms.,C,5/10,no,M15,Subtracts the same number from the numerator and the denominator when simplifying (6/8 -> 2/4),F06
+fractions,F06Q2,Simplify 10/15 to its lowest terms.,D,1/5,no,,,
+fractions,F06Q3,Which is 12/18 in its lowest terms?,A,2/3,yes,,,
+fractions,F06Q3,Which is 12/18 in its lowest terms?,B,6/9,no,M16,Stops simplifying before the lowest terms (12/18 -> 6/9),F06
+fractions,F06Q3,Which is 12/18 in its lowest terms?,C,4/6,no,M16,Stops simplifying before the lowest terms (12/18 -> 6/9),F06
+fractions,F06Q3,Which is 12/18 in its lowest terms?,D,1/3,no,,,
+fractions,F07Q1,Which is bigger: 3/7 or 5/7?,A,5/7,yes,,,
+fractions,F07Q1,Which is bigger: 3/7 or 5/7?,B,3/7,no,M18,Reverses the order: thinks the smaller numerator is the bigger fraction,F07
+fractions,F07Q1,Which is bigger: 3/7 or 5/7?,C,They are equal,no,M17,Thinks fractions with the same denominator are equal,F07
+fractions,F07Q1,Which is bigger: 3/7 or 5/7?,D,We cannot tell,no,,,
+fractions,F07Q2,"Put these in order from smallest to biggest: 4/9, 1/9, 7/9.",A,"1/9, 4/9, 7/9",yes,,,
+fractions,F07Q2,"Put these in order from smallest to biggest: 4/9, 1/9, 7/9.",B,"7/9, 4/9, 1/9",no,,,
+fractions,F07Q2,"Put these in order from smallest to biggest: 4/9, 1/9, 7/9.",C,"4/9, 1/9, 7/9",no,,,
+fractions,F07Q2,"Put these in order from smallest to biggest: 4/9, 1/9, 7/9.",D,They are all equal,no,M17,Thinks fractions with the same denominator are equal,F07
+fractions,F07Q3,Ana ate 3/10 of a cake. Ben ate 7/10 of the same cake. Who ate more?,A,Ben,yes,,,
+fractions,F07Q3,Ana ate 3/10 of a cake. Ben ate 7/10 of the same cake. Who ate more?,B,Ana,no,M18,Reverses the order: thinks the smaller numerator is the bigger fraction,F07
+fractions,F07Q3,Ana ate 3/10 of a cake. Ben ate 7/10 of the same cake. Who ate more?,C,They ate the same amount,no,M17,Thinks fractions with the same denominator are equal,F07
+fractions,F07Q3,Ana ate 3/10 of a cake. Ben ate 7/10 of the same cake. Who ate more?,D,We cannot tell,no,,,
+fractions,F08Q1,Which is bigger: 1/3 or 1/5?,A,1/3,yes,,,
+fractions,F08Q1,Which is bigger: 1/3 or 1/5?,B,1/5,no,M02,Thinks a bigger denominator means a bigger fraction (1/8 > 1/5),F08
+fractions,F08Q1,Which is bigger: 1/3 or 1/5?,C,They are equal,no,M03,Compares only the numerators and ignores the denominators,F08
+fractions,F08Q1,Which is bigger: 1/3 or 1/5?,D,We cannot tell,no,,,
+fractions,F08Q2,Which is bigger: 4/5 or 7/10?,A,4/5,yes,,,
+fractions,F08Q2,Which is bigger: 4/5 or 7/10?,B,7/10,no,M03,Compares only the numerators and ignores the denominators,F08
+fractions,F08Q2,Which is bigger: 4/5 or 7/10?,C,They are equal,no,,,
+fractions,F08Q2,Which is bigger: 4/5 or 7/10?,D,We cannot tell,no,,,
+fractions,F08Q3,"Put these in order from smallest to biggest: 1/2, 1/4, 1/8.",A,"1/8, 1/4, 1/2",yes,,,
+fractions,F08Q3,"Put these in order from smallest to biggest: 1/2, 1/4, 1/8.",B,"1/2, 1/4, 1/8",no,M02,Thinks a bigger denominator means a bigger fraction (1/8 > 1/5),F08
+fractions,F08Q3,"Put these in order from smallest to biggest: 1/2, 1/4, 1/8.",C,"1/4, 1/2, 1/8",no,,,
+fractions,F08Q3,"Put these in order from smallest to biggest: 1/2, 1/4, 1/8.",D,"1/8, 1/2, 1/4",no,,,
+fractions,F09Q1,2/7 + 3/7 = ?,A,5/7,yes,,,
+fractions,F09Q1,2/7 + 3/7 = ?,B,5/14,no,M19,Adds or subtracts the denominators as well as the numerators (2/7 + 3/7 = 5/14),F09
+fractions,F09Q1,2/7 + 3/7 = ?,C,1/7,no,,,
+fractions,F09Q1,2/7 + 3/7 = ?,D,6/14,no,,,
+fractions,F09Q2,5/9 - 2/9 = ?,A,3/9,yes,,,
+fractions,F09Q2,5/9 - 2/9 = ?,B,3/0,no,M19,Adds or subtracts the denominators as well as the numerators (2/7 + 3/7 = 5/14),F09
+fractions,F09Q2,5/9 - 2/9 = ?,C,7/9,no,,,
+fractions,F09Q2,5/9 - 2/9 = ?,D,3/18,no,M19,Adds or subtracts the denominators as well as the numerators (2/7 + 3/7 = 5/14),F09
+fractions,F09Q3,Mom used 3/8 kg of sugar in the morning and 4/8 kg in the afternoon. How much sugar did she use in total?,A,7/8 kg,yes,,,
+fractions,F09Q3,Mom used 3/8 kg of sugar in the morning and 4/8 kg in the afternoon. How much sugar did she use in total?,B,7/16 kg,no,M19,Adds or subtracts the denominators as well as the numerators (2/7 + 3/7 = 5/14),F09
+fractions,F09Q3,Mom used 3/8 kg of sugar in the morning and 4/8 kg in the afternoon. How much sugar did she use in total?,C,1/8 kg,no,,,
+fractions,F09Q3,Mom used 3/8 kg of sugar in the morning and 4/8 kg in the afternoon. How much sugar did she use in total?,D,12/8 kg,no,,,
+fractions,F10Q1,1/2 + 1/3 = ?,A,5/6,yes,,,
+fractions,F10Q1,1/2 + 1/3 = ?,B,2/5,no,M01,Adds the numerators and adds the denominators (1/2 + 1/3 = 2/5),F10
+fractions,F10Q1,1/2 + 1/3 = ?,C,2/6,no,M11,Changes the denominators to a common denominator but leaves the numerators unchanged (1/2 + 1/3 = 2/6),F04
+fractions,F10Q1,1/2 + 1/3 = ?,D,1/6,no,,,
+fractions,F10Q2,3/4 - 1/2 = ?,A,1/4,yes,,,
+fractions,F10Q2,3/4 - 1/2 = ?,B,2/2,no,M01,Adds the numerators and adds the denominators (1/2 + 1/3 = 2/5),F10
+fractions,F10Q2,3/4 - 1/2 = ?,C,2/4,no,M10,Changes only the numerator or only the denominator to make an equivalent fraction (1/2 = 1/4),F04
+fractions,F10Q2,3/4 - 1/2 = ?,D,1/8,no,,,
+fractions,F10Q3,1/6 + 1/4 = ?,A,5/12,yes,,,
+fractions,F10Q3,1/6 + 1/4 = ?,B,2/10,no,M01,Adds the numerators and adds the denominators (1/2 + 1/3 = 2/5),F10
+fractions,F10Q3,1/6 + 1/4 = ?,C,2/12,no,M11,Changes the denominators to a common denominator but leaves the numerators unchanged (1/2 + 1/3 = 2/6),F04
+fractions,F10Q3,1/6 + 1/4 = ?,D,5/24,no,,,
+fractions,F11Q1,Write 7/4 as a mixed number.,A,1 3/4,yes,,,
+fractions,F11Q1,Write 7/4 as a mixed number.,B,3 1/4,no,M20,Mixes up the whole part and the remainder when writing a mixed number (7/4 -> 3 1/4),F11
+fractions,F11Q1,Write 7/4 as a mixed number.,C,1 1/4,no,,,
+fractions,F11Q1,Write 7/4 as a mixed number.,D,3/4,no,,,
+fractions,F11Q2,Write 2 1/3 as an improper fraction.,A,7/3,yes,,,
+fractions,F11Q2,Write 2 1/3 as an improper fraction.,B,3/3,no,M21,Adds the whole number to the numerator when making an improper fraction (2 1/3 -> 3/3),F11
+fractions,F11Q2,Write 2 1/3 as an improper fraction.,C,6/3,no,M22,Multiplies the whole number by the denominator but forgets to add the numerator (2 1/3 -> 6/3),F11
+fractions,F11Q2,Write 2 1/3 as an improper fraction.,D,21/3,no,,,
+fractions,F11Q3,Which number is equal to 9/2?,A,4 1/2,yes,,,
+fractions,F11Q3,Which number is equal to 9/2?,B,2 1/9,no,M20,Mixes up the whole part and the remainder when writing a mixed number (7/4 -> 3 1/4),F11
+fractions,F11Q3,Which number is equal to 9/2?,C,4 1/4,no,,,
+fractions,F11Q3,Which number is equal to 9/2?,D,9 2/9,no,,,
+fractions,F12Q1,2/5 x 3 = ?,A,6/5,yes,,,
+fractions,F12Q1,2/5 x 3 = ?,B,6/15,no,M23,Multiplies the denominator by the whole number as well as the numerator (2/5 x 3 = 6/15),F12
+fractions,F12Q1,2/5 x 3 = ?,C,2/15,no,M24,Multiplies only the denominator by the whole number (2/5 x 3 = 2/15),F12
+fractions,F12Q1,2/5 x 3 = ?,D,2/8,no,,,
+fractions,F12Q2,3/8 x 2 = ?,A,6/8,yes,,,
+fractions,F12Q2,3/8 x 2 = ?,B,6/16,no,M23,Multiplies the denominator by the whole number as well as the numerator (2/5 x 3 = 6/15),F12
+fractions,F12Q2,3/8 x 2 = ?,C,3/16,no,M24,Multiplies only the denominator by the whole number (2/5 x 3 = 2/15),F12
+fractions,F12Q2,3/8 x 2 = ?,D,5/8,no,,,
+fractions,F12Q3,Each glass holds 1/4 litre. How many litres are in 5 glasses?,A,5/4 litres,yes,,,
+fractions,F12Q3,Each glass holds 1/4 litre. How many litres are in 5 glasses?,B,5/20 litres,no,M23,Multiplies the denominator by the whole number as well as the numerator (2/5 x 3 = 6/15),F12
+fractions,F12Q3,Each glass holds 1/4 litre. How many litres are in 5 glasses?,C,1/20 litres,no,M24,Multiplies only the denominator by the whole number (2/5 x 3 = 2/15),F12
+fractions,F12Q3,Each glass holds 1/4 litre. How many litres are in 5 glasses?,D,6/4 litres,no,,,
+decimals,D01Q1,"In 4 536, which digit is in the hundreds place?",A,5,yes,,,
+decimals,D01Q1,"In 4 536, which digit is in the hundreds place?",B,4,no,,,
+decimals,D01Q1,"In 4 536, which digit is in the hundreds place?",C,3,no,,,
+decimals,D01Q1,"In 4 536, which digit is in the hundreds place?",D,6,no,,,
+decimals,D01Q2,What is the value of the digit 7 in 3 072?,A,70,yes,,,
+decimals,D01Q2,What is the value of the digit 7 in 3 072?,B,7,no,MD01,"Gives the digit itself instead of its value in that place (the 7 in 3 072 is 7, not 70)",D01
+decimals,D01Q2,What is the value of the digit 7 in 3 072?,C,700,no,,,
+decimals,D01Q2,What is the value of the digit 7 in 3 072?,D,7 000,no,,,
+decimals,D02Q1,Write four tenths as a decimal.,A,0.4,yes,,,
+decimals,D02Q1,Write four tenths as a decimal.,B,0.04,no,MD02,Mixes up tenths and hundredths (four tenths = 0.04),D02
+decimals,D02Q1,Write four tenths as a decimal.,C,40,no,MD03,Mixes up tenths and tens (four tenths = 40),D02
+decimals,D02Q1,Write four tenths as a decimal.,D,0.1,no,,,
+decimals,D02Q2,"In 3.752, which place is the digit 5 in?",A,Hundredths,yes,,,
+decimals,D02Q2,"In 3.752, which place is the digit 5 in?",B,Tenths,no,MD02,Mixes up tenths and hundredths (four tenths = 0.04),D02
+decimals,D02Q2,"In 3.752, which place is the digit 5 in?",C,Tens,no,MD03,Mixes up tenths and tens (four tenths = 40),D02
+decimals,D02Q2,"In 3.752, which place is the digit 5 in?",D,Ones,no,,,
+decimals,D03Q1,Which is bigger: 0.25 or 0.4?,A,0.4,yes,,,
+decimals,D03Q1,Which is bigger: 0.25 or 0.4?,B,0.25,no,MD04,Thinks the decimal with more digits is bigger (0.25 > 0.4),D03
+decimals,D03Q1,Which is bigger: 0.25 or 0.4?,C,They are equal,no,,,
+decimals,D03Q1,Which is bigger: 0.25 or 0.4?,D,We cannot tell,no,,,
+decimals,D03Q2,"Which is the smallest: 0.6, 0.45 or 0.075?",A,0.075,yes,,,
+decimals,D03Q2,"Which is the smallest: 0.6, 0.45 or 0.075?",B,0.6,no,MD04,Thinks the decimal with more digits is bigger (0.25 > 0.4),D03
+decimals,D03Q2,"Which is the smallest: 0.6, 0.45 or 0.075?",C,0.45,no,,,
+decimals,D03Q2,"Which is the smallest: 0.6, 0.45 or 0.075?",D,They are all equal,no,,,
+decimals,D04Q1,0.5 + 0.25 = ?,A,0.75,yes,,,
+decimals,D04Q1,0.5 + 0.25 = ?,B,0.30,no,MD05,Adds the digits as whole numbers and ignores the decimal point (0.5 + 0.25 = 0.30),D04
+decimals,D04Q1,0.5 + 0.25 = ?,C,0.525,no,,,
+decimals,D04Q1,0.5 + 0.25 = ?,D,0.7,no,,,
+decimals,D04Q2,2.4 + 1.35 = ?,A,3.75,yes,,,
+decimals,D04Q2,2.4 + 1.35 = ?,B,1.59,no,MD05,Adds the digits as whole numbers and ignores the decimal point (0.5 + 0.25 = 0.30),D04
+decimals,D04Q2,2.4 + 1.35 = ?,C,3.39,no,,,
+decimals,D04Q2,2.4 + 1.35 = ?,D,3.7,no,,,
+decimals,D05Q1,Round 3.6 to the nearest whole number.,A,4,yes,,,
+decimals,D05Q1,Round 3.6 to the nearest whole number.,B,3,no,MD06,"Always rounds down, whatever the first decimal digit is (3.6 -> 3)",D05
+decimals,D05Q1,Round 3.6 to the nearest whole number.,C,3.5,no,,,
+decimals,D05Q1,Round 3.6 to the nearest whole number.,D,7,no,,,
+decimals,D05Q2,Round 7.45 to the nearest whole number.,A,7,yes,,,
+decimals,D05Q2,Round 7.45 to the nearest whole number.,B,8,no,MD07,"Rounds twice, one digit at a time (7.45 -> 7.5 -> 8)",D05
+decimals,D05Q2,Round 7.45 to the nearest whole number.,C,7.5,no,,,
+decimals,D05Q2,Round 7.45 to the nearest whole number.,D,7.4,no,,,
+percent,P01Q1,Write 0.25 as a percent.,A,25%,yes,,,
+percent,P01Q1,Write 0.25 as a percent.,B,2.5%,no,MP02,"Misreads the place value of the decimal digits when writing a percent (0.5 = 5%, 0.07 = 70%)",D02
+percent,P01Q1,Write 0.25 as a percent.,C,0.25%,no,,,
+percent,P01Q1,Write 0.25 as a percent.,D,250%,no,,,
+percent,P01Q2,Write 0.5 as a percent.,A,5%,no,MP02,"Misreads the place value of the decimal digits when writing a percent (0.5 = 5%, 0.07 = 70%)",D02
+percent,P01Q2,Write 0.5 as a percent.,B,50%,yes,,,
+percent,P01Q2,Write 0.5 as a percent.,C,0.5%,no,,,
+percent,P01Q2,Write 0.5 as a percent.,D,500%,no,,,
+percent,P01Q3,Write 0.07 as a percent.,A,7%,yes,,,
+percent,P01Q3,Write 0.07 as a percent.,B,70%,no,MP02,"Misreads the place value of the decimal digits when writing a percent (0.5 = 5%, 0.07 = 70%)",D02
+percent,P01Q3,Write 0.07 as a percent.,C,0.07%,no,,,
+percent,P01Q3,Write 0.07 as a percent.,D,700%,no,,,
+percent,P01Q4,Write 3/4 as a percent.,A,75%,yes,,,
+percent,P01Q4,Write 3/4 as a percent.,B,3%,no,MP01,Writes the numerator as the percent (3/4 = 3%),P01
+percent,P01Q4,Write 3/4 as a percent.,C,34%,no,MP07,Joins the fraction's digits and adds a percent sign (3/4 = 34%),P01
+percent,P01Q4,Write 3/4 as a percent.,D,43%,no,,,
+percent,P02Q1,What is 25% of 80?,A,20,yes,,,
+percent,P02Q1,What is 25% of 80?,B,60,no,MP03,Gives the amount that is left instead of the percent part asked for (25% of 80 = 60),P02
+percent,P02Q1,What is 25% of 80?,C,3.2,no,MP04,Divides the amount by the percent number (25% of 80 = 80 / 25),P02
+percent,P02Q1,What is 25% of 80?,D,25,no,,,
+percent,P02Q2,A shirt costs $100 and has a 10% discount. How much is the discount?,A,$10,yes,,,
+percent,P02Q2,A shirt costs $100 and has a 10% discount. How much is the discount?,B,$90,no,MP03,Gives the amount that is left instead of the percent part asked for (25% of 80 = 60),P02
+percent,P02Q2,A shirt costs $100 and has a 10% discount. How much is the discount?,C,$1,no,,,
+percent,P02Q2,A shirt costs $100 and has a 10% discount. How much is the discount?,D,$0.01,no,,,
+percent,P02Q3,What is 50% of 36?,A,18,yes,,,
+percent,P02Q3,What is 50% of 36?,B,86,no,,,
+percent,P02Q3,What is 50% of 36?,C,0.72,no,MP04,Divides the amount by the percent number (25% of 80 = 80 / 25),P02
+percent,P02Q3,What is 50% of 36?,D,50,no,,,
+percent,P03Q1,4 pencils cost $8. How much does 1 pencil cost?,A,$2,yes,,,
+percent,P03Q1,4 pencils cost $8. How much does 1 pencil cost?,B,$32,no,,,
+percent,P03Q1,4 pencils cost $8. How much does 1 pencil cost?,C,$4,no,,,
+percent,P03Q1,4 pencils cost $8. How much does 1 pencil cost?,D,$8,no,,,
+percent,P03Q2,6 cups of flour make 3 cakes. How many cups of flour for 1 cake?,A,2,yes,,,
+percent,P03Q2,6 cups of flour make 3 cakes. How many cups of flour for 1 cake?,B,1/2,no,MP06,Divides the wrong way round (gives cakes per cup instead of cups per cake),P03
+percent,P03Q2,6 cups of flour make 3 cakes. How many cups of flour for 1 cake?,C,3,no,,,
+percent,P03Q2,6 cups of flour make 3 cakes. How many cups of flour for 1 cake?,D,18,no,,,
+percent,P03Q3,A car goes 120 km in 2 hours at the same speed. How far does it go in 1 hour?,A,60 km,yes,,,
+percent,P03Q3,A car goes 120 km in 2 hours at the same speed. How far does it go in 1 hour?,B,240 km,no,,,
+percent,P03Q3,A car goes 120 km in 2 hours at the same speed. How far does it go in 1 hour?,C,1/60 km,no,MP06,Divides the wrong way round (gives cakes per cup instead of cups per cake),P03
+percent,P03Q3,A car goes 120 km in 2 hours at the same speed. How far does it go in 1 hour?,D,118 km,no,,,
+percent,P04Q1,2 cups of rice feed 3 people. How many cups for 6 people?,A,4,yes,,,
+percent,P04Q1,2 cups of rice feed 3 people. How many cups for 6 people?,B,5,no,MP05,Adds the same amount instead of multiplying (2 cups for 3 people -> 5 cups for 6 people),P04
+percent,P04Q1,2 cups of rice feed 3 people. How many cups for 6 people?,C,3,no,,,
+percent,P04Q1,2 cups of rice feed 3 people. How many cups for 6 people?,D,9,no,,,
+percent,P04Q2,A recipe uses 3 eggs for 12 cookies. How many eggs for 36 cookies?,A,9,yes,,,
+percent,P04Q2,A recipe uses 3 eggs for 12 cookies. How many eggs for 36 cookies?,B,27,no,MP05,Adds the same amount instead of multiplying (2 cups for 3 people -> 5 cups for 6 people),P04
+percent,P04Q2,A recipe uses 3 eggs for 12 cookies. How many eggs for 36 cookies?,C,12,no,,,
+percent,P04Q2,A recipe uses 3 eggs for 12 cookies. How many eggs for 36 cookies?,D,6,no,,,
+percent,P04Q3,"On a map, 1 cm stands for 5 km. How many km is 4 cm?",A,20 km,yes,,,
+percent,P04Q3,"On a map, 1 cm stands for 5 km. How many km is 4 cm?",B,9 km,no,MP05,Adds the same amount instead of multiplying (2 cups for 3 people -> 5 cups for 6 people),P04
+percent,P04Q3,"On a map, 1 cm stands for 5 km. How many km is 4 cm?",C,5 km,no,,,
+percent,P04Q3,"On a map, 1 cm stands for 5 km. How many km is 4 cm?",D,1.25 km,no,,,
+algebra,A01Q1,"If x = 4, what is 3x?",A,7,no,MA01,Reads 3x as 3 + x (adds instead of multiplying),A01
+algebra,A01Q1,"If x = 4, what is 3x?",B,12,yes,,,
+algebra,A01Q1,"If x = 4, what is 3x?",C,34,no,MA02,Reads 3x with x = 4 as the two-digit number 34,A01
+algebra,A01Q1,"If x = 4, what is 3x?",D,64,no,MA33,Reads 3x as x to the power 3,A01
+algebra,A01Q2,"If x = 4, what is 2 + 3x?",A,14,yes,,,
+algebra,A01Q2,"If x = 4, what is 2 + 3x?",B,20,no,MA03,Ignores the order of operations when evaluating (2 + 3x with x = 4 gives 20),A01
+algebra,A01Q2,"If x = 4, what is 2 + 3x?",C,9,no,MA01,Reads 3x as 3 + x (adds instead of multiplying),A01
+algebra,A01Q2,"If x = 4, what is 2 + 3x?",D,36,no,MA02,Reads 3x with x = 4 as the two-digit number 34,A01
+algebra,A01Q3,"If a = 2 and b = 5, what is ab?",A,7,no,MA01,Reads 3x as 3 + x (adds instead of multiplying),A01
+algebra,A01Q3,"If a = 2 and b = 5, what is ab?",B,25,no,MA02,Reads 3x with x = 4 as the two-digit number 34,A01
+algebra,A01Q3,"If a = 2 and b = 5, what is ab?",C,32,no,MA33,Reads 3x as x to the power 3,A01
+algebra,A01Q3,"If a = 2 and b = 5, what is ab?",D,10,yes,,,
+algebra,A02Q1,Simplify 3x + 2x.,A,5x squared,no,MA05,Multiplies the letters when collecting like terms (3x + 2x = 5x squared),A02
+algebra,A02Q1,Simplify 3x + 2x.,B,6x,no,MA34,Multiplies the numbers instead of adding them (3x + 2x = 6x),A02
+algebra,A02Q1,Simplify 3x + 2x.,C,5x,yes,,,
+algebra,A02Q1,Simplify 3x + 2x.,D,5,no,MA06,"Drops a term or the letter when collecting (4x - x = 4, x + 2x = 2x)",A02
+algebra,A02Q2,Simplify 3x + 2.,A,5x,no,MA04,"Adds unlike terms together (3x + 2 = 5x, 2x + 3y = 5xy)",A02
+algebra,A02Q2,Simplify 3x + 2.,B,3x + 2 (it cannot be simplified),yes,,,
+algebra,A02Q2,Simplify 3x + 2.,C,5,no,MA06,"Drops a term or the letter when collecting (4x - x = 4, x + 2x = 2x)",A02
+algebra,A02Q2,Simplify 3x + 2.,D,6x,no,MA34,Multiplies the numbers instead of adding them (3x + 2x = 6x),A02
+algebra,A02Q3,Simplify 4x + 3y - x.,A,3x + 3y,yes,,,
+algebra,A02Q3,Simplify 4x + 3y - x.,B,6xy,no,MA04,"Adds unlike terms together (3x + 2 = 5x, 2x + 3y = 5xy)",A02
+algebra,A02Q3,Simplify 4x + 3y - x.,C,4 + 3y,no,MA06,"Drops a term or the letter when collecting (4x - x = 4, x + 2x = 2x)",A02
+algebra,A02Q3,Simplify 4x + 3y - x.,D,5x + 3y,no,MA10,Ignores or mixes up the signs (-4 + (-3) = 7),A04
+algebra,A03Q1,Expand 3(x + 2).,A,3x + 2,no,MA07,Multiplies only one term inside the brackets (3(x + 2) = 3x + 2),A03
+algebra,A03Q1,Expand 3(x + 2).,B,6x,no,MA32,Multiplies everything into one term (3(x + 2) = 6x),A03
+algebra,A03Q1,Expand 3(x + 2).,C,3x + 5,no,MA07,Multiplies only one term inside the brackets (3(x + 2) = 3x + 2),A03
+algebra,A03Q1,Expand 3(x + 2).,D,3x + 6,yes,,,
+algebra,A03Q2,Expand -2(x - 3).,A,-2x - 6,no,MA08,Sign error when expanding with a negative number (-2(x - 3) = -2x - 6),A03
+algebra,A03Q2,Expand -2(x - 3).,B,-2x - 3,no,MA07,Multiplies only one term inside the brackets (3(x + 2) = 3x + 2),A03
+algebra,A03Q2,Expand -2(x - 3).,C,-2x + 6,yes,,,
+algebra,A03Q2,Expand -2(x - 3).,D,2x + 6,no,MA08,Sign error when expanding with a negative number (-2(x - 3) = -2x - 6),A03
+algebra,A03Q3,Which is equal to 5(2x - 1)?,A,10x - 1,no,MA07,Multiplies only one term inside the brackets (3(x + 2) = 3x + 2),A03
+algebra,A03Q3,Which is equal to 5(2x - 1)?,B,10x - 5,yes,,,
+algebra,A03Q3,Which is equal to 5(2x - 1)?,C,10x + 5,no,MA08,Sign error when expanding with a negative number (-2(x - 3) = -2x - 6),A03
+algebra,A03Q3,Which is equal to 5(2x - 1)?,D,2x - 5,no,MA07,Multiplies only one term inside the brackets (3(x + 2) = 3x + 2),A03
+algebra,A04Q1,5 - (-3) = ?,A,8,yes,,,
+algebra,A04Q1,5 - (-3) = ?,B,2,no,MA09,Thinks subtracting a negative makes the number smaller (5 - (-3) = 2),A04
+algebra,A04Q1,5 - (-3) = ?,C,-2,no,MA10,Ignores or mixes up the signs (-4 + (-3) = 7),A04
+algebra,A04Q1,5 - (-3) = ?,D,-8,no,MA10,Ignores or mixes up the signs (-4 + (-3) = 7),A04
+algebra,A04Q2,-4 + (-3) = ?,A,7,no,MA10,Ignores or mixes up the signs (-4 + (-3) = 7),A04
+algebra,A04Q2,-4 + (-3) = ?,B,-1,no,MA10,Ignores or mixes up the signs (-4 + (-3) = 7),A04
+algebra,A04Q2,-4 + (-3) = ?,C,1,no,MA10,Ignores or mixes up the signs (-4 + (-3) = 7),A04
+algebra,A04Q2,-4 + (-3) = ?,D,-7,yes,,,
+algebra,A04Q3,(-3) x (-4) = ?,A,-12,no,MA11,Thinks a negative times a negative is negative,A04
+algebra,A04Q3,(-3) x (-4) = ?,B,-7,no,MA10,Ignores or mixes up the signs (-4 + (-3) = 7),A04
+algebra,A04Q3,(-3) x (-4) = ?,C,12,yes,,,
+algebra,A04Q3,(-3) x (-4) = ?,D,7,no,MA10,Ignores or mixes up the signs (-4 + (-3) = 7),A04
+algebra,A05Q1,x + 5 = 12. What is x?,A,17,no,MA12,Sign error when moving a term to the other side (x + 5 = 12 gives x = 17),A05
+algebra,A05Q1,x + 5 = 12. What is x?,B,7,yes,,,
+algebra,A05Q1,x + 5 = 12. What is x?,C,2.4,no,MA13,Uses the wrong operation to undo a step (x/4 = 3 gives x = 0.75 or x = -1),A05
+algebra,A05Q1,x + 5 = 12. What is x?,D,-7,no,MA10,Ignores or mixes up the signs (-4 + (-3) = 7),A04
+algebra,A05Q2,2x + 6 = 10. What is x?,A,2,yes,,,
+algebra,A05Q2,2x + 6 = 10. What is x?,B,-1,no,MA14,Divides only one term by the coefficient (2x + 6 = 10 gives x + 6 = 5),A05
+algebra,A05Q2,2x + 6 = 10. What is x?,C,4,no,MA15,Stops before dividing by the coefficient (2x = 8 gives x = 8),A05
+algebra,A05Q2,2x + 6 = 10. What is x?,D,8,no,MA12,Sign error when moving a term to the other side (x + 5 = 12 gives x = 17),A05
+algebra,A05Q3,x / 3 = 7. What is x?,A,10,no,M25,Adds instead of multiplying (7 x 8 = 15),F03
+algebra,A05Q3,x / 3 = 7. What is x?,B,7/3,no,MA13,Uses the wrong operation to undo a step (x/4 = 3 gives x = 0.75 or x = -1),A05
+algebra,A05Q3,x / 3 = 7. What is x?,C,4,no,MA13,Uses the wrong operation to undo a step (x/4 = 3 gives x = 0.75 or x = -1),A05
+algebra,A05Q3,x / 3 = 7. What is x?,D,21,yes,,,
+algebra,A06Q1,5x + 2 = 3x + 10. What is x?,A,1,no,MA16,Moves a letter term without changing its sign (5x + 2 = 3x + 10 gives 8x = 8),A06
+algebra,A06Q1,5x + 2 = 3x + 10. What is x?,B,6,no,MA12,Sign error when moving a term to the other side (x + 5 = 12 gives x = 17),A05
+algebra,A06Q1,5x + 2 = 3x + 10. What is x?,C,4,yes,,,
+algebra,A06Q1,5x + 2 = 3x + 10. What is x?,D,8,no,MA15,Stops before dividing by the coefficient (2x = 8 gives x = 8),A05
+algebra,A06Q2,2(x + 1) = x + 5. What is x?,A,4,no,MA07,Multiplies only one term inside the brackets (3(x + 2) = 3x + 2),A03
+algebra,A06Q2,2(x + 1) = x + 5. What is x?,B,3,yes,,,
+algebra,A06Q2,2(x + 1) = x + 5. What is x?,C,7,no,MA12,Sign error when moving a term to the other side (x + 5 = 12 gives x = 17),A05
+algebra,A06Q2,2(x + 1) = x + 5. What is x?,D,1,no,MA16,Moves a letter term without changing its sign (5x + 2 = 3x + 10 gives 8x = 8),A06
+algebra,A06Q3,x/2 + x/3 = 5. What is x?,A,6,yes,,,
+algebra,A06Q3,x/2 + x/3 = 5. What is x?,B,12.5,no,M01,Adds the numerators and adds the denominators (1/2 + 1/3 = 2/5),F10
+algebra,A06Q3,x/2 + x/3 = 5. What is x?,C,1,no,MA17,Multiplies only some terms when clearing fractions (multiplies the left side by 6 but not the right),A06
+algebra,A06Q3,x/2 + x/3 = 5. What is x?,D,25/6,no,MA13,Uses the wrong operation to undo a step (x/4 = 3 gives x = 0.75 or x = -1),A05
+algebra,A07Q1,Solve -2x < 6.,A,x < -3,no,MA18,Does not flip the inequality when multiplying or dividing by a negative (-2x < 6 gives x < -3),A07
+algebra,A07Q1,Solve -2x < 6.,B,x > 3,no,MA10,Ignores or mixes up the signs (-4 + (-3) = 7),A04
+algebra,A07Q1,Solve -2x < 6.,C,x = -3,no,MA20,Treats an inequality as an equation and gives one value (x = 3 instead of x >= 3),A07
+algebra,A07Q1,Solve -2x < 6.,D,x > -3,yes,,,
+algebra,A07Q2,Solve x + 4 > 1.,A,x < -3,no,MA19,"Flips the inequality when it should not (when adding, subtracting or dividing by a positive)",A07
+algebra,A07Q2,Solve x + 4 > 1.,B,x > 5,no,MA12,Sign error when moving a term to the other side (x + 5 = 12 gives x = 17),A05
+algebra,A07Q2,Solve x + 4 > 1.,C,x > -3,yes,,,
+algebra,A07Q2,Solve x + 4 > 1.,D,x = -3,no,MA20,Treats an inequality as an equation and gives one value (x = 3 instead of x >= 3),A07
+algebra,A07Q3,Solve 3x - 2 >= 7.,A,x <= 3,no,MA19,"Flips the inequality when it should not (when adding, subtracting or dividing by a positive)",A07
+algebra,A07Q3,Solve 3x - 2 >= 7.,B,x >= 3,yes,,,
+algebra,A07Q3,Solve 3x - 2 >= 7.,C,x >= 5/3,no,MA12,Sign error when moving a term to the other side (x + 5 = 12 gives x = 17),A05
+algebra,A07Q3,Solve 3x - 2 >= 7.,D,x = 3,no,MA20,Treats an inequality as an equation and gives one value (x = 3 instead of x >= 3),A07
+algebra,A08Q1,"A line goes through (0, 1) and (2, 7). What is its slope?",A,3,yes,,,
+algebra,A08Q1,"A line goes through (0, 1) and (2, 7). What is its slope?",B,1/3,no,MA21,Divides run by rise (the change in x over the change in y),A08
+algebra,A08Q1,"A line goes through (0, 1) and (2, 7). What is its slope?",C,-3,no,MA22,Subtracts the coordinates in different orders and gets the wrong sign,A08
+algebra,A08Q1,"A line goes through (0, 1) and (2, 7). What is its slope?",D,7/2,no,MA24,Uses one point's y over x instead of the change between two points,A08
+algebra,A08Q2,What is the slope of the line y = 3x + 2?,A,2,no,MA23,Mixes up the slope and the y-intercept in y = mx + b,A08
+algebra,A08Q2,What is the slope of the line y = 3x + 2?,B,1/3,no,MA21,Divides run by rise (the change in x over the change in y),A08
+algebra,A08Q2,What is the slope of the line y = 3x + 2?,C,5,no,MA23,Mixes up the slope and the y-intercept in y = mx + b,A08
+algebra,A08Q2,What is the slope of the line y = 3x + 2?,D,3,yes,,,
+algebra,A08Q3,"A line goes through (1, 2) and (9, 8). What is its slope, in lowest terms?",A,4/3,no,MA21,Divides run by rise (the change in x over the change in y),A08
+algebra,A08Q3,"A line goes through (1, 2) and (9, 8). What is its slope, in lowest terms?",B,3/8,no,M14,Divides only the numerator (or only the denominator) when simplifying (6/8 -> 3/8),F06
+algebra,A08Q3,"A line goes through (1, 2) and (9, 8). What is its slope, in lowest terms?",C,3/4,yes,,,
+algebra,A08Q3,"A line goes through (1, 2) and (9, 8). What is its slope, in lowest terms?",D,-3/4,no,MA22,Subtracts the coordinates in different orders and gets the wrong sign,A08
+algebra,A09Q1,Solve x + y = 10 and x - y = 2.,A,"x = 6, y = 6",no,MA25,Finds one value and uses it for both unknowns,A09
+algebra,A09Q1,Solve x + y = 10 and x - y = 2.,B,"x = 6, y = 4",yes,,,
+algebra,A09Q1,Solve x + y = 10 and x - y = 2.,C,"x = 4, y = 6",no,MA26,Gives a pair that fits only one of the two equations,A09
+algebra,A09Q1,Solve x + y = 10 and x - y = 2.,D,"x = 12, y = -2",no,MA15,Stops before dividing by the coefficient (2x = 8 gives x = 8),A05
+algebra,A09Q2,Solve y = 2x and x + y = 9.,A,"x = 3, y = 6",yes,,,
+algebra,A09Q2,Solve y = 2x and x + y = 9.,B,"x = 3, y = 3",no,MA25,Finds one value and uses it for both unknowns,A09
+algebra,A09Q2,Solve y = 2x and x + y = 9.,C,"x = 6, y = 3",no,MA26,Gives a pair that fits only one of the two equations,A09
+algebra,A09Q2,Solve y = 2x and x + y = 9.,D,"x = 4.5, y = 9",no,MA06,"Drops a term or the letter when collecting (4x - x = 4, x + 2x = 2x)",A02
+algebra,A09Q3,Solve 2x + y = 7 and x + y = 4.,A,"x = 3, y = 3",no,MA25,Finds one value and uses it for both unknowns,A09
+algebra,A09Q3,Solve 2x + y = 7 and x + y = 4.,B,"x = 1, y = 3",no,MA26,Gives a pair that fits only one of the two equations,A09
+algebra,A09Q3,Solve 2x + y = 7 and x + y = 4.,C,"x = -3, y = 7",no,MA27,"Subtracts the equations with a sign error, so the wrong value comes out",A09
+algebra,A09Q3,Solve 2x + y = 7 and x + y = 4.,D,"x = 3, y = 1",yes,,,
+algebra,A10Q1,Factor x^2 + 7x + 12.,A,(x + 2)(x + 6),no,MA28,Picks a factor pair that multiplies to the constant but does not add to the middle number,A10
+algebra,A10Q1,Factor x^2 + 7x + 12.,B,(x - 3)(x - 4),no,MA29,Gets the signs in the brackets wrong (x^2 - 5x + 6 = (x + 2)(x + 3)),A10
+algebra,A10Q1,Factor x^2 + 7x + 12.,C,(x + 3)(x + 4),yes,,,
+algebra,A10Q1,Factor x^2 + 7x + 12.,D,(x + 7)(x + 12),no,MA31,Puts the middle number and the constant straight into the brackets,A10
+algebra,A10Q2,Factor x^2 - 5x + 6.,A,(x + 2)(x + 3),no,MA29,Gets the signs in the brackets wrong (x^2 - 5x + 6 = (x + 2)(x + 3)),A10
+algebra,A10Q2,Factor x^2 - 5x + 6.,B,(x - 2)(x - 3),yes,,,
+algebra,A10Q2,Factor x^2 - 5x + 6.,C,(x - 1)(x - 6),no,MA28,Picks a factor pair that multiplies to the constant but does not add to the middle number,A10
+algebra,A10Q2,Factor x^2 - 5x + 6.,D,(x - 5)(x + 6),no,MA31,Puts the middle number and the constant straight into the brackets,A10
+algebra,A10Q3,Solve (x - 2)(x + 5) = 0.,A,x = 2 or x = -5,yes,,,
+algebra,A10Q3,Solve (x - 2)(x + 5) = 0.,B,x = -2 or x = 5,no,MA30,Reads the zeros with the wrong sign ((x - 2)(x + 5) = 0 gives x = -2 or x = 5),A10
+algebra,A10Q3,Solve (x - 2)(x + 5) = 0.,C,x = 2 or x = 5,no,MA30,Reads the zeros with the wrong sign ((x - 2)(x + 5) = 0 gives x = -2 or x = 5),A10
+algebra,A10Q3,Solve (x - 2)(x + 5) = 0.,D,x = -10,no,MA31,Puts the middle number and the constant straight into the brackets,A10
+trig,T01Q1,A right triangle has legs 3 and 4. How long is the hypotenuse?,A,7,no,MT01,Adds or subtracts the side lengths instead of their squares (legs 3 and 4 give 7),T01
+trig,T01Q1,A right triangle has legs 3 and 4. How long is the hypotenuse?,B,5,yes,,,
+trig,T01Q1,A right triangle has legs 3 and 4. How long is the hypotenuse?,C,25,no,MT02,Forgets the square root at the end (c^2 = 25 gives c = 25),T01
+trig,T01Q1,A right triangle has legs 3 and 4. How long is the hypotenuse?,D,14,no,MT04,Doubles instead of squaring (3^2 = 6),T01
+trig,T01Q2,A right triangle has hypotenuse 10 and one leg 6. How long is the other leg?,A,8,yes,,,
+trig,T01Q2,A right triangle has hypotenuse 10 and one leg 6. How long is the other leg?,B,the square root of 136,no,MT03,Adds the squares when the missing side is a leg (uses the hypotenuse as a leg),T01
+trig,T01Q2,A right triangle has hypotenuse 10 and one leg 6. How long is the other leg?,C,4,no,MT01,Adds or subtracts the side lengths instead of their squares (legs 3 and 4 give 7),T01
+trig,T01Q2,A right triangle has hypotenuse 10 and one leg 6. How long is the other leg?,D,64,no,MT02,Forgets the square root at the end (c^2 = 25 gives c = 25),T01
+trig,T01Q3,A right triangle has legs 5 and 12. How long is the hypotenuse?,A,17,no,MT01,Adds or subtracts the side lengths instead of their squares (legs 3 and 4 give 7),T01
+trig,T01Q3,A right triangle has legs 5 and 12. How long is the hypotenuse?,B,169,no,MT02,Forgets the square root at the end (c^2 = 25 gives c = 25),T01
+trig,T01Q3,A right triangle has legs 5 and 12. How long is the hypotenuse?,C,34,no,MT04,Doubles instead of squaring (3^2 = 6),T01
+trig,T01Q3,A right triangle has legs 5 and 12. How long is the hypotenuse?,D,13,yes,,,
+trig,T02Q1,"A triangle with sides 3, 4 and 5 is similar to a triangle whose shortest side is 6. How long is the longest side of the bigger triangle?",A,8,no,MP05,Adds the same amount instead of multiplying (2 cups for 3 people -> 5 cups for 6 people),P04
+trig,T02Q1,"A triangle with sides 3, 4 and 5 is similar to a triangle whose shortest side is 6. How long is the longest side of the bigger triangle?",B,5,no,MT06,Thinks similar triangles must be the same size,T02
+trig,T02Q1,"A triangle with sides 3, 4 and 5 is similar to a triangle whose shortest side is 6. How long is the longest side of the bigger triangle?",C,10,yes,,,
+trig,T02Q1,"A triangle with sides 3, 4 and 5 is similar to a triangle whose shortest side is 6. How long is the longest side of the bigger triangle?",D,7.5,no,MT05,Matches the wrong sides of the two triangles,T02
+trig,T02Q2,Two triangles are similar. The small one has sides 4 and 6. The side that matches 4 is 10 on the big one. How long is the side that matches 6?,A,12,no,MP05,Adds the same amount instead of multiplying (2 cups for 3 people -> 5 cups for 6 people),P04
+trig,T02Q2,Two triangles are similar. The small one has sides 4 and 6. The side that matches 4 is 10 on the big one. How long is the side that matches 6?,B,15,yes,,,
+trig,T02Q2,Two triangles are similar. The small one has sides 4 and 6. The side that matches 4 is 10 on the big one. How long is the side that matches 6?,C,6,no,MT06,Thinks similar triangles must be the same size,T02
+trig,T02Q2,Two triangles are similar. The small one has sides 4 and 6. The side that matches 4 is 10 on the big one. How long is the side that matches 6?,D,20/3,no,MT05,Matches the wrong sides of the two triangles,T02
+trig,T02Q3,A 2 m pole casts a 3 m shadow. At the same time a tree casts a 12 m shadow. How tall is the tree?,A,8 m,yes,,,
+trig,T02Q3,A 2 m pole casts a 3 m shadow. At the same time a tree casts a 12 m shadow. How tall is the tree?,B,11 m,no,MP05,Adds the same amount instead of multiplying (2 cups for 3 people -> 5 cups for 6 people),P04
+trig,T02Q3,A 2 m pole casts a 3 m shadow. At the same time a tree casts a 12 m shadow. How tall is the tree?,C,18 m,no,MT05,Matches the wrong sides of the two triangles,T02
+trig,T02Q3,A 2 m pole casts a 3 m shadow. At the same time a tree casts a 12 m shadow. How tall is the tree?,D,2 m,no,MT06,Thinks similar triangles must be the same size,T02
+trig,T03Q1,"In a right triangle, the side opposite angle A is 3, the side next to A is 4 and the hypotenuse is 5. What is sin A?",A,4/5,no,MT07,Mixes up the opposite and the adjacent side,T03
+trig,T03Q1,"In a right triangle, the side opposite angle A is 3, the side next to A is 4 and the hypotenuse is 5. What is sin A?",B,5/3,no,MT08,Puts the hypotenuse on top of the ratio (sin = hypotenuse / opposite),T03
+trig,T03Q1,"In a right triangle, the side opposite angle A is 3, the side next to A is 4 and the hypotenuse is 5. What is sin A?",C,3/4,no,MT09,"Mixes up which ratio is sin, cos and tan",T03
+trig,T03Q1,"In a right triangle, the side opposite angle A is 3, the side next to A is 4 and the hypotenuse is 5. What is sin A?",D,3/5,yes,,,
+trig,T03Q2,"In a right triangle, the side opposite angle A is 3, the side next to A is 4 and the hypotenuse is 5. What is cos A?",A,3/5,no,MT07,Mixes up the opposite and the adjacent side,T03
+trig,T03Q2,"In a right triangle, the side opposite angle A is 3, the side next to A is 4 and the hypotenuse is 5. What is cos A?",B,5/4,no,MT08,Puts the hypotenuse on top of the ratio (sin = hypotenuse / opposite),T03
+trig,T03Q2,"In a right triangle, the side opposite angle A is 3, the side next to A is 4 and the hypotenuse is 5. What is cos A?",C,4/5,yes,,,
+trig,T03Q2,"In a right triangle, the side opposite angle A is 3, the side next to A is 4 and the hypotenuse is 5. What is cos A?",D,4/3,no,MT09,"Mixes up which ratio is sin, cos and tan",T03
+trig,T03Q3,"In a right triangle, the side opposite angle A is 3, the side next to A is 4 and the hypotenuse is 5. What is tan A?",A,4/3,no,MT07,Mixes up the opposite and the adjacent side,T03
+trig,T03Q3,"In a right triangle, the side opposite angle A is 3, the side next to A is 4 and the hypotenuse is 5. What is tan A?",B,3/4,yes,,,
+trig,T03Q3,"In a right triangle, the side opposite angle A is 3, the side next to A is 4 and the hypotenuse is 5. What is tan A?",C,3/5,no,MT09,"Mixes up which ratio is sin, cos and tan",T03
+trig,T03Q3,"In a right triangle, the side opposite angle A is 3, the side next to A is 4 and the hypotenuse is 5. What is tan A?",D,5/3,no,MT08,Puts the hypotenuse on top of the ratio (sin = hypotenuse / opposite),T03
+trig,T04Q1,A right triangle has hypotenuse 10 and an angle of 30 degrees. The side opposite the 30 degree angle is x. Use sin 30 degrees = 0.5. What is x?,A,5,yes,,,
+trig,T04Q1,A right triangle has hypotenuse 10 and an angle of 30 degrees. The side opposite the 30 degree angle is x. Use sin 30 degrees = 0.5. What is x?,B,0.05,no,MA13,Uses the wrong operation to undo a step (x/4 = 3 gives x = 0.75 or x = -1),A05
+trig,T04Q1,A right triangle has hypotenuse 10 and an angle of 30 degrees. The side opposite the 30 degree angle is x. Use sin 30 degrees = 0.5. What is x?,C,20,no,MA13,Uses the wrong operation to undo a step (x/4 = 3 gives x = 0.75 or x = -1),A05
+trig,T04Q1,A right triangle has hypotenuse 10 and an angle of 30 degrees. The side opposite the 30 degree angle is x. Use sin 30 degrees = 0.5. What is x?,D,8.66,no,MT10,Uses a ratio that does not match the sides given (cos where sin is needed),T04
+trig,T04Q2,A right triangle has an angle of 60 degrees. The side next to it is 4 and the hypotenuse is x. Use cos 60 degrees = 0.5. What is x?,A,2,no,MA13,Uses the wrong operation to undo a step (x/4 = 3 gives x = 0.75 or x = -1),A05
+trig,T04Q2,A right triangle has an angle of 60 degrees. The side next to it is 4 and the hypotenuse is x. Use cos 60 degrees = 0.5. What is x?,B,6.93,no,MT10,Uses a ratio that does not match the sides given (cos where sin is needed),T04
+trig,T04Q2,A right triangle has an angle of 60 degrees. The side next to it is 4 and the hypotenuse is x. Use cos 60 degrees = 0.5. What is x?,C,4.5,no,MA13,Uses the wrong operation to undo a step (x/4 = 3 gives x = 0.75 or x = -1),A05
+trig,T04Q2,A right triangle has an angle of 60 degrees. The side next to it is 4 and the hypotenuse is x. Use cos 60 degrees = 0.5. What is x?,D,8,yes,,,
+trig,T04Q3,A 5 m ladder leans on a wall and reaches 4 m up the wall. How far is the foot of the ladder from the wall?,A,1 m,no,MT01,Adds or subtracts the side lengths instead of their squares (legs 3 and 4 give 7),T01
+trig,T04Q3,A 5 m ladder leans on a wall and reaches 4 m up the wall. How far is the foot of the ladder from the wall?,B,6.4 m,no,MT03,Adds the squares when the missing side is a leg (uses the hypotenuse as a leg),T01
+trig,T04Q3,A 5 m ladder leans on a wall and reaches 4 m up the wall. How far is the foot of the ladder from the wall?,C,3 m,yes,,,
+trig,T04Q3,A 5 m ladder leans on a wall and reaches 4 m up the wall. How far is the foot of the ladder from the wall?,D,9 m,no,MT02,Forgets the square root at the end (c^2 = 25 gives c = 25),T01
+trig,T05Q1,Write 60 degrees in radians.,A,3 pi,no,MT11,Converts the wrong way round (multiplies by 180/pi to get radians),T05
+trig,T05Q1,Write 60 degrees in radians.,B,pi/3,yes,,,
+trig,T05Q1,Write 60 degrees in radians.,C,60 pi,no,MT12,Keeps the degree number and adds pi (180 degrees = 180 pi),T05
+trig,T05Q1,Write 60 degrees in radians.,D,pi/6,no,MT13,"Mixes up the benchmark angles (60 degrees = pi/6, or uses the value for 30 degrees)",T06
+trig,T05Q2,Write pi/4 radians in degrees.,A,45 degrees,yes,,,
+trig,T05Q2,Write pi/4 radians in degrees.,B,720 degrees,no,MT11,Converts the wrong way round (multiplies by 180/pi to get radians),T05
+trig,T05Q2,Write pi/4 radians in degrees.,C,45 pi degrees,no,MT12,Keeps the degree number and adds pi (180 degrees = 180 pi),T05
+trig,T05Q2,Write pi/4 radians in degrees.,D,90 degrees,no,MT13,"Mixes up the benchmark angles (60 degrees = pi/6, or uses the value for 30 degrees)",T06
+trig,T05Q3,"Write 150 degrees in radians, in lowest terms.",A,5 pi/180,no,M14,Divides only the numerator (or only the denominator) when simplifying (6/8 -> 3/8),F06
+trig,T05Q3,"Write 150 degrees in radians, in lowest terms.",B,6 pi/5,no,MT11,Converts the wrong way round (multiplies by 180/pi to get radians),T05
+trig,T05Q3,"Write 150 degrees in radians, in lowest terms.",C,150 pi,no,MT12,Keeps the degree number and adds pi (180 degrees = 180 pi),T05
+trig,T05Q3,"Write 150 degrees in radians, in lowest terms.",D,5 pi/6,yes,,,
+trig,T06Q1,"On the unit circle, the point at angle t has coordinates:",A,"(sin t, cos t)",no,MT14,Swaps sine and cosine as the coordinates on the unit circle,T06
+trig,T06Q1,"On the unit circle, the point at angle t has coordinates:",B,"(tan t, 1)",no,MT09,"Mixes up which ratio is sin, cos and tan",T03
+trig,T06Q1,"On the unit circle, the point at angle t has coordinates:",C,"(cos t, sin t)",yes,,,
+trig,T06Q1,"On the unit circle, the point at angle t has coordinates:",D,"(cos t, tan t)",no,MT09,"Mixes up which ratio is sin, cos and tan",T03
+trig,T06Q2,What is cos 120 degrees?,A,1/2,no,MT15,Ignores the sign in other quadrants (cos 120 degrees = +1/2),T06
+trig,T06Q2,What is cos 120 degrees?,B,-1/2,yes,,,
+trig,T06Q2,What is cos 120 degrees?,C,"the square root of 3, over 2",no,MT14,Swaps sine and cosine as the coordinates on the unit circle,T06
+trig,T06Q2,What is cos 120 degrees?,D,"minus the square root of 3, over 2",no,MT13,"Mixes up the benchmark angles (60 degrees = pi/6, or uses the value for 30 degrees)",T06
+trig,T06Q3,"Which angle, in radians, gives the point (0, 1) on the unit circle?",A,pi/2,yes,,,
+trig,T06Q3,"Which angle, in radians, gives the point (0, 1) on the unit circle?",B,pi,no,MT13,"Mixes up the benchmark angles (60 degrees = pi/6, or uses the value for 30 degrees)",T06
+trig,T06Q3,"Which angle, in radians, gives the point (0, 1) on the unit circle?",C,90,no,MT16,"Mixes degrees and radians, as with a calculator in the wrong mode",T05
+trig,T06Q3,"Which angle, in radians, gives the point (0, 1) on the unit circle?",D,0,no,MT14,Swaps sine and cosine as the coordinates on the unit circle,T06
+trig,T07Q1,"For any angle t, sin^2 t + cos^2 t = ?",A,2,no,MT18,"Drops the squares in sin^2 + cos^2 = 1 (thinks sin + cos = 1, or that the sum is 2)",T07
+trig,T07Q1,"For any angle t, sin^2 t + cos^2 t = ?",B,0,no,MT18,"Drops the squares in sin^2 + cos^2 = 1 (thinks sin + cos = 1, or that the sum is 2)",T07
+trig,T07Q1,"For any angle t, sin^2 t + cos^2 t = ?",C,tan^2 t,no,MT09,"Mixes up which ratio is sin, cos and tan",T03
+trig,T07Q1,"For any angle t, sin^2 t + cos^2 t = ?",D,1,yes,,,
+trig,T07Q2,Is sin(30 degrees + 60 degrees) equal to sin 30 degrees + sin 60 degrees?,A,"Yes, sine of a sum is the sum of the sines",no,MT17,Thinks sin(a + b) = sin a + sin b,T07
+trig,T07Q2,Is sin(30 degrees + 60 degrees) equal to sin 30 degrees + sin 60 degrees?,B,"Yes, both are equal to 1",no,MT17,Thinks sin(a + b) = sin a + sin b,T07
+trig,T07Q2,Is sin(30 degrees + 60 degrees) equal to sin 30 degrees + sin 60 degrees?,C,"No: sin 90 degrees = 1, but sin 30 degrees + sin 60 degrees is about 1.37",yes,,,
+trig,T07Q2,Is sin(30 degrees + 60 degrees) equal to sin 30 degrees + sin 60 degrees?,D,"No, because sin 90 degrees = 0",no,MT13,"Mixes up the benchmark angles (60 degrees = pi/6, or uses the value for 30 degrees)",T06
+trig,T07Q3,Angle t is acute and sin t = 3/5. What is cos t?,A,2/5,no,MT18,"Drops the squares in sin^2 + cos^2 = 1 (thinks sin + cos = 1, or that the sum is 2)",T07
+trig,T07Q3,Angle t is acute and sin t = 3/5. What is cos t?,B,4/5,yes,,,
+trig,T07Q3,Angle t is acute and sin t = 3/5. What is cos t?,C,5/3,no,MT08,Puts the hypotenuse on top of the ratio (sin = hypotenuse / opposite),T03
+trig,T07Q3,Angle t is acute and sin t = 3/5. What is cos t?,D,3/4,no,MT09,"Mixes up which ratio is sin, cos and tan",T03
+trig,T08Q1,Solve sin x = 1/2 for 0 <= x < 360 degrees.,A,x = 30 or 150 degrees,yes,,,
+trig,T08Q1,Solve sin x = 1/2 for 0 <= x < 360 degrees.,B,x = 30 degrees only,no,MT19,Gives only one solution when the interval has two,T08
+trig,T08Q1,Solve sin x = 1/2 for 0 <= x < 360 degrees.,C,x = 30 or 330 degrees,no,MT15,Ignores the sign in other quadrants (cos 120 degrees = +1/2),T06
+trig,T08Q1,Solve sin x = 1/2 for 0 <= x < 360 degrees.,D,x = 60 or 120 degrees,no,MT13,"Mixes up the benchmark angles (60 degrees = pi/6, or uses the value for 30 degrees)",T06
+trig,T08Q2,Solve 2 cos x = 1 for 0 <= x <= 180 degrees.,A,x = 1/2,no,MT20,Treats sin x or cos x as if it were x (2 cos x = 1 gives x = 1/2),T08
+trig,T08Q2,Solve 2 cos x = 1 for 0 <= x <= 180 degrees.,B,x = 30 degrees,no,MT13,"Mixes up the benchmark angles (60 degrees = pi/6, or uses the value for 30 degrees)",T06
+trig,T08Q2,Solve 2 cos x = 1 for 0 <= x <= 180 degrees.,C,x = 120 degrees,no,MT15,Ignores the sign in other quadrants (cos 120 degrees = +1/2),T06
+trig,T08Q2,Solve 2 cos x = 1 for 0 <= x <= 180 degrees.,D,x = 60 degrees,yes,,,
+trig,T08Q3,Solve tan x = 1 for 0 <= x < pi (x in radians).,A,x = 45,no,MT16,"Mixes degrees and radians, as with a calculator in the wrong mode",T05
+trig,T08Q3,Solve tan x = 1 for 0 <= x < pi (x in radians).,B,x = pi/2,no,MT13,"Mixes up the benchmark angles (60 degrees = pi/6, or uses the value for 30 degrees)",T06
+trig,T08Q3,Solve tan x = 1 for 0 <= x < pi (x in radians).,C,x = pi/4,yes,,,
+trig,T08Q3,Solve tan x = 1 for 0 <= x < pi (x in radians).,D,x = 1,no,MT20,Treats sin x or cos x as if it were x (2 cos x = 1 gives x = 1/2),T08
+complex,C01Q1,i^2 = ?,A,1,no,MC01,Thinks i^2 = 1,C01
+complex,C01Q1,i^2 = ?,B,-1,yes,,,
+complex,C01Q1,i^2 = ?,C,2i,no,MC14,Doubles instead of squaring (i^2 = 2i),C01
+complex,C01Q1,i^2 = ?,D,i,no,MC03,Loses track of the powers of i (i^3 = i or i^3 = -1),C01
+complex,C01Q2,The square root of -9 = ?,A,3i,yes,,,
+complex,C01Q2,The square root of -9 = ?,B,-3,no,MC02,Takes the root of the size and keeps the minus sign outside (square root of -9 = -3),C01
+complex,C01Q2,The square root of -9 = ?,C,3,no,MA10,Ignores or mixes up the signs (-4 + (-3) = 7),A04
+complex,C01Q2,The square root of -9 = ?,D,9i,no,MC05,Writes the number under the root next to i without taking the root (square root of -9 = 9i),C01
+complex,C01Q3,i^3 = ?,A,i,no,MC01,Thinks i^2 = 1,C01
+complex,C01Q3,i^3 = ?,B,1,no,MC03,Loses track of the powers of i (i^3 = i or i^3 = -1),C01
+complex,C01Q3,i^3 = ?,C,-1,no,MC03,Loses track of the powers of i (i^3 = i or i^3 = -1),C01
+complex,C01Q3,i^3 = ?,D,-i,yes,,,
+complex,C02Q1,(3 + 2i) + (1 + 4i) = ?,A,10i,no,MA04,"Adds unlike terms together (3x + 2 = 5x, 2x + 3y = 5xy)",A02
+complex,C02Q1,(3 + 2i) + (1 + 4i) = ?,B,3 + 6i,no,MC06,Pairs the wrong parts when adding (adds a real part to an imaginary part),C02
+complex,C02Q1,(3 + 2i) + (1 + 4i) = ?,C,4 + 6i,yes,,,
+complex,C02Q1,(3 + 2i) + (1 + 4i) = ?,D,7 + 3i,no,MC06,Pairs the wrong parts when adding (adds a real part to an imaginary part),C02
+complex,C02Q2,(2 + i)(3 + i) = ?,A,7 + 5i,no,MC01,Thinks i^2 = 1,C01
+complex,C02Q2,(2 + i)(3 + i) = ?,B,5 + 5i,yes,,,
+complex,C02Q2,(2 + i)(3 + i) = ?,C,6 + i,no,MA07,Multiplies only one term inside the brackets (3(x + 2) = 3x + 2),A03
+complex,C02Q2,(2 + i)(3 + i) = ?,D,6 + 5i,no,MC04,Multiplies a + bi by treating i as an ordinary letter and drops or ignores i^2,C02
+complex,C02Q3,3i x 4i = ?,A,-12,yes,,,
+complex,C02Q3,3i x 4i = ?,B,12,no,MC01,Thinks i^2 = 1,C01
+complex,C02Q3,3i x 4i = ?,C,12i,no,MC04,Multiplies a + bi by treating i as an ordinary letter and drops or ignores i^2,C02
+complex,C02Q3,3i x 4i = ?,D,7i,no,M25,Adds instead of multiplying (7 x 8 = 15),F03
+complex,C03Q1,What is the conjugate of 3 + 4i?,A,-3 + 4i,no,MC07,Changes the sign of the real part to make the conjugate (conjugate of 3 + 4i = -3 + 4i),C03
+complex,C03Q1,What is the conjugate of 3 + 4i?,B,-3 - 4i,no,MC07,Changes the sign of the real part to make the conjugate (conjugate of 3 + 4i = -3 + 4i),C03
+complex,C03Q1,What is the conjugate of 3 + 4i?,C,4 + 3i,no,MC15,Swaps the real and imaginary parts to make the conjugate (conjugate of 3 + 4i = 4 + 3i),C03
+complex,C03Q1,What is the conjugate of 3 + 4i?,D,3 - 4i,yes,,,
+complex,C03Q2,(2 + 3i)(2 - 3i) = ?,A,-5,no,MC01,Thinks i^2 = 1,C01
+complex,C03Q2,(2 + 3i)(2 - 3i) = ?,B,4 - 9i,no,MC04,Multiplies a + bi by treating i as an ordinary letter and drops or ignores i^2,C02
+complex,C03Q2,(2 + 3i)(2 - 3i) = ?,C,13,yes,,,
+complex,C03Q2,(2 + 3i)(2 - 3i) = ?,D,4,no,MA07,Multiplies only one term inside the brackets (3(x + 2) = 3x + 2),A03
+complex,C03Q3,(5 + 5i) / (1 + 2i) = ?,A,5 + 2.5i,no,MC08,"Divides the real parts and the imaginary parts separately, without the conjugate",C03
+complex,C03Q3,(5 + 5i) / (1 + 2i) = ?,B,3 - i,yes,,,
+complex,C03Q3,(5 + 5i) / (1 + 2i) = ?,C,15 - 5i,no,MC09,Multiplies the top by the conjugate but forgets the bottom,C03
+complex,C03Q3,(5 + 5i) / (1 + 2i) = ?,D,3 + i,no,MA10,Ignores or mixes up the signs (-4 + (-3) = 7),A04
+complex,C04Q1,|3 + 4i| = ?,A,5,yes,,,
+complex,C04Q1,|3 + 4i| = ?,B,7,no,MT01,Adds or subtracts the side lengths instead of their squares (legs 3 and 4 give 7),T01
+complex,C04Q1,|3 + 4i| = ?,C,5i,no,MC10,Keeps i in the modulus (|3 + 4i| = 5i),C04
+complex,C04Q1,|3 + 4i| = ?,D,the square root of -7,no,MC11,Uses i^2 = -1 inside the modulus (|3 + 4i| = square root of 9 - 16),C04
+complex,C04Q2,|6 - 8i| = ?,A,-2,no,MT01,Adds or subtracts the side lengths instead of their squares (legs 3 and 4 give 7),T01
+complex,C04Q2,|6 - 8i| = ?,B,10i,no,MC10,Keeps i in the modulus (|3 + 4i| = 5i),C04
+complex,C04Q2,|6 - 8i| = ?,C,the square root of -28,no,MC11,Uses i^2 = -1 inside the modulus (|3 + 4i| = square root of 9 - 16),C04
+complex,C04Q2,|6 - 8i| = ?,D,10,yes,,,
+complex,C04Q3,|5i| = ?,A,5i,no,MC10,Keeps i in the modulus (|3 + 4i| = 5i),C04
+complex,C04Q3,|5i| = ?,B,the square root of -25,no,MC11,Uses i^2 = -1 inside the modulus (|3 + 4i| = square root of 9 - 16),C04
+complex,C04Q3,|5i| = ?,C,5,yes,,,
+complex,C04Q3,|5i| = ?,D,25,no,MT02,Forgets the square root at the end (c^2 = 25 gives c = 25),T01
+complex,C05Q1,Solve x^2 + 4 = 0.,A,x = 2 or x = -2,no,MC02,Takes the root of the size and keeps the minus sign outside (square root of -9 = -3),C01
+complex,C05Q1,Solve x^2 + 4 = 0.,B,x = 2i or x = -2i,yes,,,
+complex,C05Q1,Solve x^2 + 4 = 0.,C,No solution,no,MC12,Stops at a negative discriminant and says there is no solution,C05
+complex,C05Q1,Solve x^2 + 4 = 0.,D,x = 4i,no,MC05,Writes the number under the root next to i without taking the root (square root of -9 = 9i),C01
+complex,C05Q2,Solve x^2 + 2x + 5 = 0.,A,x = -1 + 2i or x = -1 - 2i,yes,,,
+complex,C05Q2,Solve x^2 + 2x + 5 = 0.,B,x = -1 + 2 or x = -1 - 2,no,MC02,Takes the root of the size and keeps the minus sign outside (square root of -9 = -3),C01
+complex,C05Q2,Solve x^2 + 2x + 5 = 0.,C,No solution,no,MC12,Stops at a negative discriminant and says there is no solution,C05
+complex,C05Q2,Solve x^2 + 2x + 5 = 0.,D,x = 1 + 2i or x = 1 - 2i,no,MA10,Ignores or mixes up the signs (-4 + (-3) = 7),A04
+complex,C05Q3,Solve x^2 - 6x + 13 = 0.,A,x = 3 + 2 or x = 3 - 2,no,MC02,Takes the root of the size and keeps the minus sign outside (square root of -9 = -3),C01
+complex,C05Q3,Solve x^2 - 6x + 13 = 0.,B,No solution,no,MC12,Stops at a negative discriminant and says there is no solution,C05
+complex,C05Q3,Solve x^2 - 6x + 13 = 0.,C,x = -3 + 2i or x = -3 - 2i,no,MA10,Ignores or mixes up the signs (-4 + (-3) = 7),A04
+complex,C05Q3,Solve x^2 - 6x + 13 = 0.,D,x = 3 + 2i or x = 3 - 2i,yes,,,
+complex,C06Q1,"Write 1 + i in polar form r(cos t + i sin t), with t in radians.",A,2(cos pi/4 + i sin pi/4),no,MT01,Adds or subtracts the side lengths instead of their squares (legs 3 and 4 give 7),T01
+complex,C06Q1,"Write 1 + i in polar form r(cos t + i sin t), with t in radians.",B,the square root of 2 times (cos 45 + i sin 45),no,MT16,"Mixes degrees and radians, as with a calculator in the wrong mode",T05
+complex,C06Q1,"Write 1 + i in polar form r(cos t + i sin t), with t in radians.",C,the square root of 2 times (cos pi/4 + i sin pi/4),yes,,,
+complex,C06Q1,"Write 1 + i in polar form r(cos t + i sin t), with t in radians.",D,1(cos pi/4 + i sin pi/4),no,MC13,"Uses the real part as the modulus, or leaves the modulus out",C06
+complex,C06Q2,"Write -1 + i in polar form r(cos t + i sin t), with t in radians.",A,the square root of 2 times (cos(-pi/4) + i sin(-pi/4)),no,MT15,Ignores the sign in other quadrants (cos 120 degrees = +1/2),T06
+complex,C06Q2,"Write -1 + i in polar form r(cos t + i sin t), with t in radians.",B,the square root of 2 times (cos 3pi/4 + i sin 3pi/4),yes,,,
+complex,C06Q2,"Write -1 + i in polar form r(cos t + i sin t), with t in radians.",C,the square root of 2 times (cos pi/4 + i sin pi/4),no,MT15,Ignores the sign in other quadrants (cos 120 degrees = +1/2),T06
+complex,C06Q2,"Write -1 + i in polar form r(cos t + i sin t), with t in radians.",D,2(cos 3pi/4 + i sin 3pi/4),no,MT01,Adds or subtracts the side lengths instead of their squares (legs 3 and 4 give 7),T01
+complex,C06Q3,Which number is 2(cos pi/2 + i sin pi/2)?,A,2i,yes,,,
+complex,C06Q3,Which number is 2(cos pi/2 + i sin pi/2)?,B,2,no,MT14,Swaps sine and cosine as the coordinates on the unit circle,T06
+complex,C06Q3,Which number is 2(cos pi/2 + i sin pi/2)?,C,2 + 2i,no,MT13,"Mixes up the benchmark angles (60 degrees = pi/6, or uses the value for 30 degrees)",T06
+complex,C06Q3,Which number is 2(cos pi/2 + i sin pi/2)?,D,i,no,MC13,"Uses the real part as the modulus, or leaves the modulus out",C06

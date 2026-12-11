@@ -1,7 +1,7 @@
 """Build the shipped single-file stores (all students made up):
     data/fractions.rl  the fraction pack plus the 10-student demo class
     data/eedi.rl       the filtered Eedi Misconceptions Graph reference layer (CC BY 4.0)
-    data/classes.rl    all six packs, classes 5A, 5B, 6A (fractions), a retest of 6A (session "retest"), and 11A
+    data/classes.rl    all six packs, classes 5A, 5B, 6A (fractions), retests of 6A and 11A (session "retest"), and 11A
 
     python scripts/build_demo_store.py [path]     (with a path: only the fraction demo store)
 """
@@ -36,6 +36,7 @@ def build_classes(path):
         load_answers(db, read_answers(os.path.join(ROOT, "examples", "classes", "answers.csv")))
         load_answers(db, read_answers(os.path.join(ROOT, "examples", "classes", "grade11_answers.csv")))
         load_answers(db, read_answers(os.path.join(ROOT, "examples", "classes", "retest_6A.csv")), session="retest")
+        load_answers(db, read_answers(os.path.join(ROOT, "examples", "classes", "retest_11A.csv")), session="retest")
     finally:
         db.close()
 

@@ -10,6 +10,9 @@
 - `retest_6A.csv`: made-up answers for class 6A after reteaching (load with `--session retest`). It asks the questions
   on each planted root and the skills that directly need it: two students still miss the root, two now miss a later
   skill, the rest get everything right. Try `rootgap retest --after retest --class 6A --db data/classes.rl`.
+- `retest_11A.csv`: **demo only, made-up** answers for class 11A after reteaching (session `retest`). Two students
+  still get their root wrong (remaining), one now gets it right but misses a later skill (new), the rest clear it.
+  Try `rootgap retest --after retest --class 11A --db data/classes.rl`, or the Retest compare page.
 - `grade11_answers.csv`, `grade11_profiles.csv`: class 11A, 28 made-up Grade 11 students who answered all 131 questions
   of the six packs. Besides the usual profiles it has three "same score, different gap" pairs (Q1-Q3) and three
   `cross_pack` students whose later error comes from an earlier pack: trig T04 <- algebra A05 <- fractions F03,

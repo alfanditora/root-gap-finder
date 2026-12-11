@@ -130,6 +130,14 @@ for (const [name, url, w] of [["map-11A-1440.png", "/map?class=11A", 1440], ["ma
   }
   await page.close();
 }
+// Final QA pages: the demo retest of 11A, the enter-answers form (one pack by default), a very-low-score student.
+for (const [name, url, full] of [["retest-11A.png", "/retest?after=retest&class=11A", true], ["enter-answers.png", "/enter", false],
+                                 ["student-11A23-low-score.png", "/student/11A23", false]]) {
+  page = await open(url);
+  await page.screenshot({ path: path(name), fullPage: full });
+  problems.push(...(await checkSvg(page, name)));
+  await page.close();
+}
 await browser.close();
 console.log("saved to", path(""));
 if (problems.length) {

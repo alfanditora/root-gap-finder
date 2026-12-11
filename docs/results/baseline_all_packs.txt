@@ -15,13 +15,13 @@ budget 3 Root Gap Finder            25.4%   66.0%      8.6%                     
 Short quiz (1 question per skill = 45 questions up front, the rest hidden)
 900 made-up students per seed, seeds: 1, 2, 3, 4, 5. Budget = extra questions each method may ask (a cap).
          Method                     Found   Wrong  Not sure  Accuracy when committing  Extra questions asked
-budget 0 Root Gap Finder             5.6%   14.4%     80.0%                     28.1%                   0.00
+budget 0 Root Gap Finder             5.4%   14.3%     80.3%                     27.4%                   0.00
          Most wrong answers         16.7%   83.3%         -                     16.7%                   0.00
-budget 1 Root Gap Finder            13.6%   22.7%     63.7%                     37.5%                   1.00
+budget 1 Root Gap Finder            13.5%   22.5%     64.1%                     37.5%                   1.00
          Most wrong answers         16.7%   83.3%         -                     16.7%                   1.00
-budget 2 Root Gap Finder            16.8%   31.0%     52.2%                     35.1%                   1.98
+budget 2 Root Gap Finder            16.6%   30.8%     52.6%                     35.1%                   1.98
          Most wrong answers         16.9%   83.0%         -                     16.9%                   2.00
-budget 3 Root Gap Finder            20.0%   38.2%     41.8%                     34.4%                   2.92
+budget 3 Root Gap Finder            20.2%   37.9%     42.0%                     34.7%                   2.92
          Most wrong answers         25.7%   74.2%         -                     25.7%                   2.99
 
 Read this carefully: the students are made up, the test assumes our own skill map, and it does not prove results in a real classroom. Rules for the extra questions were fixed before the first run and not tuned.

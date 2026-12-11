@@ -260,3 +260,43 @@ def test_inter_font_is_credited():
     for t in (used, sources):
         assert "Inter" in t and "SIL Open Font License 1.1" in t and "rootgap/static/fonts/LICENSE" in t
     assert os.path.isfile(os.path.join(ROOT, "rootgap", "static", "fonts", "LICENSE"))
+
+
+def test_readme_results_at_a_glance_is_copied_by_code():
+    import subprocess
+    import sys
+    t = read("README.md")
+    start, end = "<!-- glance:start -->", "<!-- glance:end -->"
+    assert t.index("## Results at a glance") < t.index("## Visual explanation")
+    out = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "results_glance.py")],
+                         capture_output=True, text=True, check=True).stdout
+    assert t.split(start)[1].split(end)[0].strip() == out.strip()
+    for name, label in (("ranking_study_fractions.txt", "Fractions"), ("ranking_study_all_packs.txt", "Six packs")):
+        rows = _study_rows(name)
+        for key, rule in (("current", "default rule"), ("top", "--rank top")):
+            f, w, n = rows[("heldout", key)].split(" / ")
+            assert f"| {label}, {rule} | {f} | {w} | {n} | {rows[('heldout', 'simple')]} |" in out, (label, rule)
+
+
+def test_readme_says_which_codes_belong_to_which_demo_and_starts_with_serve():
+    t = read("README.md")
+    assert "S-codes (S001-S010) belong to the small demo" in t
+    assert "11A, 5A, 5B and 6A are the full demo classes" in t
+    quick = t.split("## Quick start")[1].split("\n## ")[0]
+    assert quick.index("rootgap serve --db data/classes.rl") < quick.index("```\n", quick.index("rootgap serve"))
+    first_cmd = [l for l in quick.splitlines() if l.startswith("rootgap ")][0]
+    assert first_cmd.startswith("rootgap serve --db data/classes.rl")
+    assert t.index("## Quick start") < t.index("## Visual explanation")
+
+
+def test_readme_result_tables_are_rebuilt_from_the_saved_runs():
+    import subprocess
+    import sys
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "readme_numbers.py"), "--check"])
+    assert r.returncode == 0, "run: python scripts/readme_numbers.py"
+
+
+def test_readme_says_some_links_fit_loosely():
+    first = read("README.md").split("## Read this first")[1].split("\n## ")[0]
+    assert "fit only loosely" in first and "docs/review/option_misconception_table.csv" in first
+    assert "no teacher has" in first.lower()

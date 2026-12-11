@@ -14,6 +14,31 @@ is anchored to the **Common Core State Standards for Mathematics** (CCSS); other
 > **Same score, different gap.** In the demo class, S001 and S003 both get 33 of 36 right. A score cannot tell them
 > apart. S001 is missing *adding fractions with different denominators* (F10); S003 is missing *common multiples* (F05).
 
+## Quick start
+```
+pip install -r requirements.txt && pip install -e .
+rootgap serve --db data/classes.rl      # then open http://127.0.0.1:8000 (class 11A first)
+rootgap groups --db data/fractions.rl   # the same idea as text, on the small demo
+```
+S-codes (S001-S010) belong to the small demo (`examples/class_demo.csv`, in `data/fractions.rl`).
+11A, 5A, 5B and 6A are the full demo classes in `data/classes.rl`. All students are made up. Full setup: "Setup" below.
+
+## Results at a glance
+Can it find a planted root gap in made-up students? Held-out seeds 4-5 only (not used to choose any rule), full quiz.
+"Found" means the only likely root named was the planted one. The default rule is what the tool uses; `--rank top` is
+an option. The simple count reteaches the skill with the most wrong answers. Copied by `scripts/results_glance.py` from
+`docs/results/ranking_study_*.txt`; details in "Baseline test" below. Made-up data that favours ranking: **not proof
+for a real classroom**.
+
+<!-- glance:start -->
+| Held-out seeds 4-5, made-up students | Found | Wrong root | Not sure | Simple count (most wrong answers): found / wrong |
+|---|---|---|---|---|
+| Fractions, default rule | 70.8% | 24.2% | 5.0% | 75.0% / 25.0% |
+| Fractions, --rank top | 83.8% | 11.2% | 5.0% | 75.0% / 25.0% |
+| Six packs, default rule | 24.8% | 66.6% | 8.6% | 45.8% / 54.2% |
+| Six packs, --rank top | 58.9% | 32.5% | 8.6% | 45.8% / 54.2% |
+<!-- glance:end -->
+
 ## Visual explanation
 
 Run `rootgap serve --db data/classes.rl` and open http://127.0.0.1:8000. The home page shows one class at a time
@@ -53,12 +78,15 @@ counts, and the Relate features each query uses.
 - No chatbot, no AI agent, **no API keys, no LLM calls at runtime**. Everything is rules over a graph.
 - Not new: Math Academy and Eedi already do forms of diagnosis. The closest hackathon entry we saw, Pathway, plans a route
   to a chosen course; this tool works back from wrong answers to the broken earlier skill.
+- **Some option-to-misconception links fit only loosely** (for example the C05 options that drop the i, and A08Q2
+  option C). `docs/review/option_misconception_table.csv` lists every link so anyone can check them; no teacher has
+  reviewed them.
 - No teacher has been consulted yet (see Roadmap).
 
 ## Use cases
 A teacher in any country gives a class quiz, from our packs or their own. All data below is made up. The shipped store
 `data/classes.rl` holds all six packs, three fraction classes (5A, 5B, 6A, 84 students) with a retest of 6A, and a
-Grade 11 class (11A, 28 students) that answered all 131 questions.
+Grade 11 class (11A, 28 students) that answered all 131 questions, with a made-up demo retest of 11A.
 
 **1. "Who do I reteach what, tomorrow?"** One page per class, ready to print:
 
@@ -80,7 +108,8 @@ rootgap retest --after retest --class 6A --db data/classes.rl
 ```
 For each student: roots **cleared**, **remaining**, **new**, and **not retested**. Each session is judged on its own
 answers; a skill with no retest answer is never called cleared. On the made-up 6A retest: 20 cleared, 2 remaining,
-2 new, 8 not retested.
+2 new, 8 not retested. The made-up 11A demo retest (`examples/classes/retest_11A.csv`, also on the Retest compare page)
+gives 19 cleared, 2 remaining, 1 new, 19 not retested.
 
 **3. "I want to use my own quiz."** A teacher's quiz CSV (`question_id,text,option_a..option_d,correct`):
 
@@ -111,7 +140,8 @@ because of two-step equations (A05).
 
 **What the demo classes also showed (not tuned away):** every made-up **guesser** (6 of 6) and 6 of 9 slip-prone students
 still got a "likely gap". The rules **cannot tell** random guessing from a real gap; a teacher should treat a likely gap
-from a very low or very noisy score with care. We tried one fix: report "answers look random, retest" when no misconception
+from a very low or very noisy score with care: below 40% right, the student page, plan page and class view now say
+"Very low overall score: check by hand before reteaching". We tried one fix: report "answers look random, retest" when no misconception
 appears twice in the wrong answers behind a likely root. On the demo classes it still named a likely gap for 4 of 6
 guessers, and on the baseline (full quiz, seeds 1-5) the planted root found fell from 71.6% to 25.4%, so we removed it. Groups of planted gaps, missing answers ("not sure yet", never a guess)
 and "no gap found" came out as planted, but the planted profiles were written to fit our own rules, so this is a check
@@ -119,7 +149,7 @@ of the code, not evidence that it works in a classroom.
 
 ## How Relate is used
 Everything lives in Relate stores, each a **single `.rl` file**: `data/fractions.rl` (fraction pack and the 10-student demo),
-`data/classes.rl` (all six packs, classes 5A, 5B, 6A with a retest, and 11A) and `data/eedi.rl` (the Eedi reference layer, kept apart).
+`data/classes.rl` (all six packs, classes 5A, 5B, 6A and 11A, with retests of 6A and 11A) and `data/eedi.rl` (the Eedi reference layer, kept apart).
 We chose single files because they are easy to ship in a repo and easy for a judge to open and inspect, with no server to run.
 
 ```
@@ -249,12 +279,14 @@ own skill map**, and it **does not prove results in a real classroom**.
 **All six packs** (45 skills, 131 questions, 900 made-up students per seed, seeds 1 to 5, same rules, nothing tuned;
 saved runs: `docs/results/baseline_all_packs.txt`, per skill for seed 1: `docs/results/baseline_all_packs_seed1.txt`):
 
+<!-- allpacks:start -->
 | Method | Found | Wrong | Not sure |
 |---|---|---|---|
 | Root Gap Finder | 25.4% | 66.0% | 8.6% |
 | Most wrong answers | 45.7% | 54.3% | - |
+<!-- allpacks:end -->
 
-**On all six packs our method does much worse.** The planted root is among our likely roots for 66.3% of the seed-1
+**On all six packs our method does much worse.** The planted root is among our likely roots for 66.4% of the seed-1
 students, but "found" needs it to be the *only* likely root. With 131 questions over 45 skills, random slips on
 unrelated skills (and wrong options that point to misconceptions in other skills) create extra roots, so we name a
 wrong root far more often. "Most wrong answers" counts only questions, so it is less hurt. We report this as it came
@@ -277,34 +309,40 @@ Every variant, including the ones that did worse, is in `docs/results/ranking_st
 what the tool uses; `--rank top` is an option. The made-up students favour ranking, so this is not proof for a real
 classroom.
 
+<!-- heldout:start -->
 | Held-out seeds 4-5 | Found | Wrong root | Not sure |
 |---|---|---|---|
 | Fractions, default rule | 70.8% | 24.2% | 5.0% |
 | Fractions, with --rank top | 83.8% | 11.2% | 5.0% |
 | Fractions, simple count (most wrong answers) | 75.0% | 25.0% | - |
-| Six packs, default rule | 24.9% | 66.5% | 8.6% |
-| Six packs, with --rank top | 58.8% | 32.6% | 8.6% |
+| Six packs, default rule | 24.8% | 66.6% | 8.6% |
+| Six packs, with --rank top | 58.9% | 32.5% | 8.6% |
 | Six packs, simple count (most wrong answers) | 45.8% | 54.2% | - |
+<!-- heldout:end -->
 
 Design and held-out seeds, full quiz, found / wrong / not sure (simple method: found / wrong):
 
+<!-- design:start -->
 | Test | Current rule (default) | `--rank top` (A1) | Most wrong answers |
 |---|---|---|---|
-| All six packs, design seeds 1-3 | 25.8% / 65.6% / 8.6% | 60.7% / 30.6% / 8.6% | 45.7% / 54.3% |
-| All six packs, held-out seeds 4-5 | 24.9% / 66.5% / 8.6% | 58.8% / 32.6% / 8.6% | 45.8% / 54.2% |
+| All six packs, design seeds 1-3 | 25.8% / 65.6% / 8.6% | 60.8% / 30.6% / 8.6% | 45.7% / 54.3% |
+| All six packs, held-out seeds 4-5 | 24.8% / 66.6% / 8.6% | 58.9% / 32.5% / 8.6% | 45.8% / 54.2% |
 | Fractions only, design seeds 1-3 | 72.1% / 21.9% / 6.0% | 82.2% / 11.8% / 6.0% | 74.6% / 25.4% |
 | Fractions only, held-out seeds 4-5 | 70.8% / 24.2% / 5.0% | 83.8% / 11.2% / 5.0% | 75.0% / 25.0% |
+<!-- design:end -->
 
 **On the held-out seeds, `--rank top` finds the planted root more often than the simple method** on all six packs
 and on fractions only, and names fewer wrong roots. With follow-up questions on a **short quiz** (1 question per skill,
 held-out seeds 4-5, budgets 0 and 3; `docs/results/baseline_*_rank_top_heldout.txt`), the picture is mixed:
 
+<!-- rankshort:start -->
 | Test | Budget | `--rank top` found / wrong / not sure | Most wrong answers found / wrong |
 |---|---|---|---|
-| All six packs | 0 | 6.2% / 13.3% / 80.5% | 16.9% / 83.0% |
-| All six packs | 3 | 28.1% / 29.2% / 42.8% | 25.9% / 74.0% |
+| All six packs | 0 | 6.1% / 13.2% / 80.7% | 16.9% / 83.0% |
+| All six packs | 3 | 28.2% / 29.2% / 42.6% | 25.9% / 74.0% |
 | Fractions only | 0 | 4.0% / 1.2% / 94.8% | 54.4% / 43.1% |
 | Fractions only | 3 | 67.7% / 14.2% / 18.1% | 71.2% / 26.2% |
+<!-- rankshort:end -->
 
 Read these numbers with care:
 - The made-up students get mostly wrong answers on **every skill that needs the planted root**, which is exactly the
@@ -365,12 +403,14 @@ What this says, plainly:
 
 **All six packs, short quiz** (1 question per skill = 45 shown; `docs/results/baseline_all_packs.txt`):
 
+<!-- allshort:start -->
 | Budget | Method | Found | Wrong | Not sure | Accuracy when committing |
 |---|---|---|---|---|---|
-| 0 | Root Gap Finder | 5.6% | 14.4% | 80.0% | 28.1% |
+| 0 | Root Gap Finder | 5.4% | 14.3% | 80.3% | 27.4% |
 | 0 | Most wrong answers | 16.7% | 83.3% | - | 16.7% |
-| 3 | Root Gap Finder | 20.0% | 38.2% | 41.8% | 34.4% |
+| 3 | Root Gap Finder | 20.2% | 37.9% | 42.0% | 34.7% |
 | 3 | Most wrong answers | 25.7% | 74.2% | - | 25.7% |
+<!-- allshort:end -->
 
 Here too the baseline finds the planted root more often. Ours is right more often when it commits, but it commits
 much less, and both methods are weak on this larger made-up test.
@@ -412,6 +452,8 @@ leads only, and none counts until the pack author sets `confirmed` to yes (none 
 `reference/eedi/NOTICE.md`. Eedi's Kaggle competition data (non-commercial) is not used.
 
 ## Skill packs
+For review, `docs/review/option_misconception_table.csv` lists every option of every question with the misconception
+it is linked to and the skill that misconception hinders (`python scripts/option_table.py`; a test keeps it current).
 Counted from the files by `python scripts/pack_table.py` (a test checks that this table matches):
 
 <!-- packs:start -->
@@ -422,8 +464,8 @@ Counted from the files by `python scripts/pack_table.py` (a test checks that thi
 | `packs/percent` | 4 | 13 | 7 | fractions, decimals | draft, not teacher-reviewed |
 | `packs/algebra` | 10 | 30 | 34 | fractions | author-written, not teacher-reviewed |
 | `packs/trig` | 8 | 24 | 20 | fractions, decimals, percent, algebra | author-written, not teacher-reviewed |
-| `packs/complex` | 6 | 18 | 13 | fractions, algebra, trig | author-written, not teacher-reviewed |
-| **All 6 packs** | **45** | **131** | **107** | | |
+| `packs/complex` | 6 | 18 | 15 | fractions, algebra, trig | author-written, not teacher-reviewed |
+| **All 6 packs** | **45** | **131** | **109** | | |
 <!-- packs:end -->
 
 All packs load with the same commands and no code change, in the order above (each needs only earlier ones).

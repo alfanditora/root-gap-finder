@@ -10,11 +10,20 @@ def format_followup(f):
     return f'{f.question_id} (skill {f.skill_id}): "{f.question_text}"  [{f.reason}]'
 
 
+LOW_NOTE = "Very low overall score: check by hand before reteaching"
+EVIDENCE_SHOWN = 10                 # evidence rows shown per likely gap before "show all"
+
+
 def anchor_path(path, anchors):
     """The curriculum anchors along a skill path, e.g. "CCSS Math 5.NF.1 > CCSS Math 6.NS.4"."""
     if not anchors or not any(anchors.get(s) for s in path):
         return ""
-    return " > ".join(anchors.get(s) or "no anchor" for s in path)
+    out = []
+    for s in path:
+        a = anchors.get(s) or "no anchor"
+        if not out or out[-1] != a:              # two skills on the same standard: show the code once
+            out.append(a)
+    return " > ".join(out)
 
 
 def group_evidence(evidence, anchors=None):
