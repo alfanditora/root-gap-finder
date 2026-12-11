@@ -1,0 +1,27 @@
+id,hinders_skill_id,description,evidence_ref,evidence_status
+M01,F10,Adds the numerators and adds the denominators (1/2 + 1/3 = 2/5),"Nurussama & Hermanto (2022), Aksioma 11(1), case study of 3 Kelas V students, https://doi.org/10.24127/ajpm.v11i1.4697",verified
+M02,F08,Thinks a bigger denominator means a bigger fraction (1/8 > 1/5),"Siegler, Fazio, Bailey & Zhou (2013), Trends in Cognitive Sciences 17(1) 13-19, https://doi.org/10.1016/j.tics.2012.11.004",verified
+M03,F08,Compares only the numerators and ignores the denominators,"Siegler, Fazio, Bailey & Zhou (2013), Trends in Cognitive Sciences 17(1) 13-19, https://doi.org/10.1016/j.tics.2012.11.004",verified
+M04,F01,Does not see that the parts must be equal in size,,
+M05,F01,Compares the shaded parts with the unshaded parts instead of with the whole (3 of 5 shaded -> 3/2),,
+M06,F01,Writes the denominator on top and the numerator at the bottom (swaps the two numbers),,
+M07,F02,Counts the marks on a number line instead of the equal steps,,
+M08,F02,"Uses the number of steps on the whole line as the denominator, not the steps in one whole",,
+M09,F04,Adds the same number to the numerator and the denominator to make an equivalent fraction (1/2 = 2/3),"Stafylidou & Vosniadou (2004), Learning and Instruction 14(5) 503-518, https://doi.org/10.1016/j.learninstruc.2004.06.015",unverified
+M10,F04,Changes only the numerator or only the denominator to make an equivalent fraction (1/2 = 1/4),,
+M11,F04,Changes the denominators to a common denominator but leaves the numerators unchanged (1/2 + 1/3 = 2/6),,
+M12,F05,Gives a common factor when asked for a common multiple,,
+M13,F05,"Gives a common multiple that is not the smallest, for example the product of the two numbers",,
+M14,F06,Divides only the numerator (or only the denominator) when simplifying (6/8 -> 3/8),,
+M15,F06,Subtracts the same number from the numerator and the denominator when simplifying (6/8 -> 2/4),"Stafylidou & Vosniadou (2004), Learning and Instruction 14(5) 503-518, https://doi.org/10.1016/j.learninstruc.2004.06.015",unverified
+M16,F06,Stops simplifying before the lowest terms (12/18 -> 6/9),,
+M17,F07,Thinks fractions with the same denominator are equal,,
+M18,F07,Reverses the order: thinks the smaller numerator is the bigger fraction,,
+M19,F09,Adds or subtracts the denominators as well as the numerators (2/7 + 3/7 = 5/14),"Nurussama & Hermanto (2022), Aksioma 11(1), case study of 3 Kelas V students, https://doi.org/10.24127/ajpm.v11i1.4697",verified
+M20,F11,Mixes up the whole part and the remainder when writing a mixed number (7/4 -> 3 1/4),,
+M21,F11,Adds the whole number to the numerator when making an improper fraction (2 1/3 -> 3/3),,
+M22,F11,Multiplies the whole number by the denominator but forgets to add the numerator (2 1/3 -> 6/3),,
+M23,F12,Multiplies the denominator by the whole number as well as the numerator (2/5 x 3 = 6/15),,
+M24,F12,Multiplies only the denominator by the whole number (2/5 x 3 = 2/15),,
+M25,F03,Adds instead of multiplying (7 x 8 = 15),,
+M26,F03,Multiplies instead of dividing (48 / 6 = 288),,

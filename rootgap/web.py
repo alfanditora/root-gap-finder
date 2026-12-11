@@ -1,0 +1,459 @@
+"""A small local web page: enter answers, see the diagnosis and the class groups.
+
+Standard library only, single-threaded (a Relate connection must stay on one thread, and there is one writer).
+It listens on 127.0.0.1 only. The handler logic lives in App.handle so tests can call it without a socket.
+"""
+import csv
+import html
+import re
+import io
+from dataclasses import dataclass, field
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs, urlparse
+
+from . import db as rdb
+from .diagnose import LIKELY, Diagnoser
+from .groups import class_view
+from .pack import CLASS_NAME, STUDENT_CODE, AnswerError, load_answers
+from .plan import build_plan, class_names, plan_body_html, plan_csv
+from .quiz import QuizError, add_quiz, format_coverage, parse_quiz, suggest
+from .retest import WORDS, _names, compare, sessions
+from .search import list_skills
+from .report import STATUS_WORDS, group_evidence, source_note
+from .search import search, skill_context
+
+MAX_BODY = 1_000_000
+CSP = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'"
+
+
+def esc(value):
+    return html.escape(str(value), quote=True)
+
+
+@dataclass
+class Response:
+    status: int
+    body: bytes
+    headers: dict = field(default_factory=dict)
+
+
+CSS = """
+:root{--ink:#1f2933;--muted:#52606d;--line:#d9e2ec;--bg:#f7f9fb;--card:#fff;--accent:#0b6e4f;--soft:#e3f4ec;--warn:#8a5a00;--warnbg:#fff4d6}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1rem}
+header .wrap{display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;min-height:3.5rem}
+header strong{font-size:1.1rem}nav a{margin-right:1rem;color:var(--accent);font-weight:600;text-decoration:none}
+nav a:hover,nav a:focus{text-decoration:underline}
+main{padding:1rem 0 3rem}h1{font-size:1.6rem;margin:1rem 0 .25rem}h2{font-size:1.2rem;margin:1.75rem 0 .5rem}
+.lead{color:var(--muted);margin:.25rem 0 1rem}
+.banner{background:var(--warnbg);color:var(--warn);border:1px solid #f0d28a;border-radius:8px;padding:.5rem .75rem;margin:1rem 0;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;margin:.75rem 0}
+.card.likely{border-left:6px solid var(--accent)}.card.unsure{border-left:6px solid #b7791f}
+.action{font-weight:700;margin:0 0 .5rem}.tag{display:inline-block;background:var(--soft);color:var(--accent);border-radius:999px;padding:0 .6rem;font-size:.85rem;font-weight:600}
+.tag.sure{background:var(--warnbg);color:var(--warn)}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{border-bottom:1px solid var(--line);padding:.4rem .5rem;text-align:left;vertical-align:top;font-size:.95rem}
+th{color:var(--muted);font-weight:600}ul{padding-left:1.2rem}li{margin:.15rem 0}
+a{color:#0a5d8f}label{font-weight:600}input[type=text],input[type=search],textarea{width:100%;max-width:34rem;padding:.5rem;border:1px solid #9fb3c8;border-radius:6px;font:inherit}
+textarea{max-width:100%;min-height:7rem;font-family:ui-monospace,Consolas,monospace}
+button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.55rem 1rem;font:inherit;font-weight:600;cursor:pointer}
+button:focus,input:focus,textarea:focus,a:focus{outline:3px solid #7cc4ff;outline-offset:2px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:.6rem 0;background:#fff}legend{font-weight:600;padding:0 .4rem}
+fieldset label{display:block;font-weight:400;padding:.15rem 0}.muted{color:var(--muted)}.err{background:#fde8e8;border:1px solid #f1aeae;color:#7a1f1f;border-radius:8px;padding:.6rem .8rem;margin:1rem 0}
+.cp{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 .6rem;font-size:.85rem;color:var(--muted);font-weight:400}
+details{margin:.5rem 0}summary{cursor:pointer;color:var(--muted)}
+footer{color:var(--muted);font-size:.85rem;padding:1rem 0 2rem}
+.group{background:#fff;border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:.6rem 1rem;margin:.75rem 0;break-inside:avoid}
+.group h2{margin-top:.2rem}tr{break-inside:avoid}thead{display:table-header-group}.codes{font-weight:700}.note{background:var(--warnbg);border:1px solid #f0d28a;border-radius:8px;padding:.5rem .75rem;margin:1rem 0}
+@media print{header,footer,.noprint{display:none}body{background:#fff}main{padding:0}a{color:inherit;text-decoration:none}}
+"""
+
+
+def page(title, body, status=200, active=""):
+    nav = "".join(f'<a href="{href}"{" aria-current=page" if key == active else ""}>{label}</a>'
+                  for key, href, label in [("class", "/", "Class view"), ("enter", "/enter", "Enter answers"),
+                                           ("plan", "/plan", "Reteach plan"), ("retest", "/retest", "Retest"),
+                                           ("quiz", "/quiz", "My own quiz"),
+                                           ("search", "/search", "Find a skill for my question")])
+    doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(title)} - Root Gap Finder</title><style>{CSS}</style></head><body>
+<header><div class="wrap"><strong>Root Gap Finder</strong><nav>{nav}</nav></div></header>
+<main class="wrap">{body}</main>
+<footer class="wrap">The fraction skill pack is an unreviewed draft until a teacher checks it. Results are likely gaps to check, not
+labels for students. Use student codes, never names.</footer></body></html>"""
+    return Response(status, doc.encode("utf-8"), {"Content-Type": "text/html; charset=utf-8"})
+
+
+def error_page(message, status=400, active=""):
+    return page("Problem", f'<h1>Something to fix</h1><div class="err" role="alert">{esc(message)}</div>'
+                           f'<p><a href="javascript:history.back()">Go back</a> or <a href="/">return to the class view</a>.</p>',
+                status, active)
+
+
+def redirect(location):
+    return Response(303, b"", {"Location": location})
+
+
+def curriculum_html(anchor_paths):
+    return "".join('<br><span class="muted">Curriculum: ' + esc(c) + "</span>" for c in anchor_paths if c)
+
+
+def source_html(e):
+    note = source_note(e)
+    if not note:
+        return ""
+    url = (re.findall(r"https?://[^\s,;]+", e.source_ref) or [""])[0]
+    link = f' <a href="{esc(url)}" rel="noopener noreferrer">link</a>' if url else ""
+    return f'<br><span class="muted">{esc(note)}{link}</span>'
+
+
+def student_link(code):
+    return f'<a href="/student/{esc(code)}">{esc(code)}</a>'
+
+
+class App:
+    def __init__(self, db, session="default"):
+        self.db, self.session = db, session
+
+    # ------------------------------------------------------------------ routing
+    def handle(self, method, path, query, form, headers):
+        try:
+            if method == "POST":
+                origin, host = headers.get("Origin"), headers.get("Host")
+                if origin and urlparse(origin).netloc != host:
+                    return error_page("This form was sent from another site, so it was refused.", 403)
+                if path == "/enter":
+                    return self.post_enter(form)
+                if path == "/import":
+                    return self.post_import(form)
+                if path == "/quiz":
+                    return self.post_quiz(form)
+                if path == "/quiz/add":
+                    return self.post_quiz_add(form)
+                return error_page("No such page.", 404)
+            if method != "GET":
+                return error_page("Method not allowed.", 405)
+            if path == "/":
+                return self.home()
+            if path == "/enter":
+                return self.enter_form()
+            if path == "/plan":
+                return self.plan_page((query.get("class") or [""])[0])
+            if path == "/quiz":
+                return self.quiz_form()
+            if path == "/retest":
+                return self.retest_page(*((query.get(k) or [""])[0] for k in ("after", "before", "class")))
+            if path == "/plan.csv":
+                return self.plan_download((query.get("class") or [""])[0])
+            if path == "/search":
+                return self.search_page((query.get("q") or [""])[0])
+            if path.startswith("/student/"):
+                return self.student(path[len("/student/"):])
+            if path.startswith("/skill/"):
+                return self.skill(path[len("/skill/"):])
+            return error_page("No such page.", 404)
+        except (AnswerError, QuizError) as e:
+            return error_page(str(e))
+
+    # ------------------------------------------------------------------ pages
+    def home(self):
+        v = class_view(self.db, self.session)
+        out = ['<h1>Class view</h1><p class="lead">Which earlier skill to reteach first, from the answers entered so far.</p>']
+        if not v.students:
+            out.append('<div class="card">No answers yet. <a href="/enter">Enter a student\'s answers</a> or paste a CSV below.</div>')
+        if v.groups:
+            out.append("<h2>Reteach groups</h2>")
+            for g in v.groups:
+                rows = "".join(f"<li>{student_link(c)} <span class=\"muted\">- {esc(g.reasons[c])}</span></li>" for c in g.students)
+                out.append(f'<div class="card likely"><p class="action">{esc(g.action)}</p><ul>{rows}</ul></div>')
+        if v.not_sure:
+            out.append("<h2>Not sure yet</h2><p class=\"lead\">Do not reteach these yet. Ask the follow-up question first.</p>")
+            rows = "".join(
+                f"<tr><td>{student_link(n.student)}</td><td>{esc(n.root_name)} ({esc(n.root)})</td><td>{esc(n.why)}</td>"
+                f"<td>{esc(n.followup.question_id + ': ' + n.followup.question_text) if n.followup else 'No question left in the pack: check by hand'}</td></tr>"
+                for n in v.not_sure)
+            out.append('<table><thead><tr><th>Student</th><th>Possible starting point</th><th>Why not sure</th>'
+                       f"<th>Ask next</th></tr></thead><tbody>{rows}</tbody></table>")
+        if v.no_gap:
+            out.append("<h2>No gap found</h2><p>" + ", ".join(student_link(c) for c in v.no_gap) + "</p>")
+        if v.no_answers:
+            out.append("<h2>Not enough answers</h2><p>" + ", ".join(student_link(c) for c in v.no_answers) + "</p>")
+        if v.students:
+            rows = "".join(
+                f"<tr><td>{student_link(s.student)}</td><td>{s.score} of {s.answered}</td>"
+                f"<td>{esc(', '.join(s.likely_roots)) or '-'}</td></tr>" for s in v.students)
+            out.append('<h2>All students</h2><table><thead><tr><th>Student</th><th>Answers right</th>'
+                       f"<th>Likely root skill</th></tr></thead><tbody>{rows}</tbody></table>")
+        out.append("""<h2>Paste answers</h2><form method="post" action="/import"><p class="muted">CSV with the columns
+<code>student_code,question_id,label</code>, one row per answer. Codes only, no names.</p>
+<label for="csv">Answers CSV</label><br><textarea id="csv" name="csv" placeholder="student_code,question_id,label&#10;S001,F01Q1,A"></textarea>
+<p><button type="submit">Load answers</button></p></form>""")
+        return page("Class view", "".join(out), active="class")
+
+    def student(self, code):
+        if not STUDENT_CODE.match(code):
+            return error_page("A student code has 1-12 letters, digits, '-' or '_': codes, not names.")
+        dg = Diagnoser(self.db, self.session)
+        d = dg.diagnose(code)
+        out = [f"<h1>Student {esc(code)}</h1>"]
+        if d.outcome == "no_answers":
+            out.append("<div class=\"card\">Not enough answers for this student yet. "
+                       '<a href="/enter">Enter answers</a>.</div>')
+            return page(f"Student {code}", "".join(out), active="class")
+        out.append(f'<p class="lead">{d.score} of {d.answered} answers right.</p>')
+        if d.outcome == "no_gap":
+            out.append('<div class="card">No gap found. Every skill with answers looks fine.</div>')
+        for f in d.findings:
+            likely = f.result == LIKELY
+            anchor = f.anchors.get(f.root, "")
+            anchor_html = f' <span class="cp">{esc(anchor)}</span>' if anchor else ""
+            title = (f'<span class="tag">Likely gap</span> {esc(f.root_name)} ({esc(f.root)}){anchor_html}' if likely else
+                     f'<span class="tag sure">Not sure yet</span> Possible starting point: {esc(f.root_name)} ({esc(f.root)}){anchor_html}')
+            body = [f"<h2>{title}</h2>"]
+            if f.prereqs:
+                items = "".join(f"<li>{esc(p['name'])} ({esc(p['id'])}): {esc(STATUS_WORDS[p['status']])}</li>" for p in f.prereqs)
+                body.append(f"<p>Earlier skills this one needs:</p><ul>{items}</ul>")
+            else:
+                body.append("<p class=\"muted\">This skill has no earlier skill in the map.</p>")
+            if not likely:
+                if f.root_status != "gap":
+                    body.append("<p>Too few wrong answers on this skill to call it a gap.</p>")
+                if f.followup:
+                    body.append(f"<p><strong>Ask next:</strong> {esc(f.followup.question_id)} (skill {esc(f.followup.skill_id)}): "
+                                f"{esc(f.followup.question_text)} <span class=\"muted\">- {esc(f.followup.reason)}</span></p>")
+                else:
+                    body.append("<p><strong>No question left in the pack for this. Please check by hand.</strong></p>")
+            rows = "".join(
+                f"<tr><td>{esc(g['e'].question_id)}: {esc(g['e'].question_text)}</td>"
+                f"<td>{esc(g['e'].chosen_label)}: {esc(g['e'].chosen_text)}</td>"
+                f"<td>{esc(g['e'].misconception or 'no known misconception')}{source_html(g['e'])}</td>"
+                f"<td>{' | '.join(esc(p) for p in g['paths'])}{curriculum_html(g['curriculum'])}</td></tr>"
+                for g in group_evidence(f.evidence, f.anchors))
+            body.append("<h3>Evidence</h3><p class=\"muted\">Wrong answer, the misconception it suggests, and the skill path down to the root.</p>"
+                        '<table><thead><tr><th>Question</th><th>Chose</th><th>Misconception</th><th>Skill path to the root</th></tr></thead>'
+                        f"<tbody>{rows}</tbody></table>")
+            out.append(f'<div class="card {"likely" if likely else "unsure"}">{"".join(body)}</div>')
+        skill_rows = "".join(
+            f"<tr><td>{esc(sid)} {esc(dg.names[sid])}</td><td>{t.right}</td><td>{t.wrong}</td><td>{esc(STATUS_WORDS[t.status])}</td></tr>"
+            for sid, t in sorted(d.statuses.items()))
+        out.append('<details><summary>All skills for this student</summary><table><thead><tr><th>Skill</th><th>Right</th>'
+                   f"<th>Wrong</th><th>Status</th></tr></thead><tbody>{skill_rows}</tbody></table></details>")
+        return page(f"Student {code}", "".join(out), active="class")
+
+    def enter_form(self):
+        rows = rdb.run(self.db, "MATCH (q:Question)-[:HAS_OPTION]->(o:Option) "
+                                "RETURN q.id AS qid, q.text AS qtext, o.label AS label, o.text AS otext ORDER BY qid, label")
+        questions = {}
+        for r in rows:
+            questions.setdefault(r["qid"], {"text": r["qtext"], "options": []})["options"].append((r["label"], r["otext"]))
+        out = ['<h1>Enter answers</h1><p class="lead">One student at a time. Use a code such as S001: codes, not names. '
+               "You can leave a question blank.</p>"
+               '<form method="post" action="/enter"><label for="student">Student code</label><br>'
+               '<input type="text" id="student" name="student" maxlength="12" required pattern="[A-Za-z0-9_\\-]{1,12}" autocomplete="off">']
+        for qid, q in questions.items():
+            opts = "".join(f'<label><input type="radio" name="q_{esc(qid)}" value="{esc(l)}"> {esc(l)}. {esc(t)}</label>'
+                           for l, t in q["options"])
+            out.append(f"<fieldset><legend>{esc(qid)}: {esc(q['text'])}</legend>{opts}</fieldset>")
+        out.append('<p><button type="submit">Save answers and see the result</button></p></form>')
+        return page("Enter answers", "".join(out), active="enter")
+
+    def _plan(self, name):
+        if not CLASS_NAME.match(name):
+            return None, error_page("A class name has 1-12 letters, digits, '-' or '_', for example 6A.", 400, "plan")
+        try:
+            return build_plan(self.db, name, self.session), None
+        except ValueError as e:
+            return None, error_page(str(e), 404, "plan")
+
+    def plan_page(self, name):
+        if not name:
+            items = "".join(f'<li><a href="/plan?class={esc(c)}">Class {esc(c)}</a></li>' for c in class_names(self.db))
+            body = ("<h1>Reteach plan</h1><p class=\"lead\">Pick a class. Load answers with a <code>class_name</code> "
+                    "column to see a class here.</p>" + (f"<ul>{items}</ul>" if items else "<p>No classes yet.</p>"))
+            return page("Reteach plan", body, active="plan")
+        p, err = self._plan(name)
+        if err:
+            return err
+        tools = (f'<p class="noprint"><a href="/plan.csv?class={esc(name)}">Download CSV (codes only)</a> - '
+                 "use your browser's Print to print or save as PDF.</p>")
+        return page(f"Reteach plan {name}", tools + plan_body_html(p, links=True), active="plan")
+
+    def plan_download(self, name):
+        p, err = self._plan(name)
+        if err:
+            return err
+        return Response(200, plan_csv(p).encode("utf-8"),
+                        {"Content-Type": "text/csv; charset=utf-8",
+                         "Content-Disposition": f'attachment; filename="reteach-plan-{name}.csv"'})
+
+    def retest_page(self, after, before="", cls=""):
+        before = before or self.session
+        form = ('<h2>Enter retest answers</h2><form method="post" action="/import"><p class="muted">After reteaching, '
+                "paste the new answers here under a new session name (for example <code>retest</code>). "
+                "Codes only, no names.</p><label for=\"session\">Session name</label><br>"
+                '<input type="text" id="session" name="session" value="retest" maxlength="12" required '
+                'pattern="[A-Za-z0-9_\\-]{1,12}"><br><label for="csv">Answers CSV</label><br>'
+                '<textarea id="csv" name="csv" placeholder="student_code,question_id,label"></textarea>'
+                '<p><button type="submit">Load retest answers</button></p></form>')
+        if not after:
+            items = "".join(f'<li><a href="/retest?after={esc(s)}">Compare {esc(s)} with {esc(before)}</a></li>'
+                            for s in sessions(self.db) if s != before)
+            body = ('<h1>Retest</h1><p class="lead">After reteaching, see which roots are cleared, which remain and '
+                    "which are new.</p>" + (f"<ul>{items}</ul>" if items else "<p>No retest answers yet.</p>") + form)
+            return page("Retest", body, active="retest")
+        for v in (after, before, cls):
+            if v and not CLASS_NAME.match(v):
+                return error_page("Session and class names have 1-12 letters, digits, '-' or '_'.", 400, "retest")
+        try:
+            changes = compare(self.db, before, after, cls or None)
+        except ValueError as e:
+            return error_page(str(e), 404, "retest")
+        names = _names(self.db)
+
+        def skills(items, with_status=False):
+            if with_status:
+                return "; ".join(f"{esc(names.get(s, s))} ({esc(s)}) - {esc(WORDS[st])}" for s, st in items)
+            return "; ".join(f"{esc(names.get(s, s))} ({esc(s)})" for s in items)
+
+        rows = "".join(
+            f"<tr><td>{student_link(c.student)}</td><td>{skills(c.cleared) or '-'}</td>"
+            f"<td>{skills(c.remaining, True) or '-'}</td><td>{skills(c.new, True) or '-'}</td>"
+            f"<td>{skills(c.not_retested) or '-'}</td></tr>"
+            for c in changes if c.before or c.new)
+        title = f"Retest: {after} compared with {before}" + (f", Class {cls}" if cls else "")
+        body = (f"<h1>{esc(title)}</h1><p class=\"lead\">Each session is judged on its own answers. A skill with no "
+                "retest answer is listed as not retested, never as cleared.</p>"
+                "<table><thead><tr><th>Student</th><th>Cleared</th><th>Remaining</th><th>New</th><th>Not retested</th>"
+                f"</tr></thead><tbody>{rows}</tbody></table>")
+        return page("Retest", body, active="retest")
+
+    QUIZ_HEAD = "question_id,text,option_a,option_b,option_c,option_d,correct"
+
+    def quiz_form(self):
+        body = ('<h1>My own quiz</h1><p class="lead">Paste your own multiple-choice quiz. We suggest a skill for each '
+                "question; you check and confirm them before anything is saved.</p>"
+                '<form method="post" action="/quiz"><label for="csv">Quiz CSV</label><br>'
+                f'<textarea id="csv" name="csv" placeholder="{esc(self.QUIZ_HEAD)}&#10;G01,1/3 + 1/4 = ?,2/7,7/12,2/12,1/12,B">'
+                "</textarea><p class=\"muted\">Columns: <code>" + esc(self.QUIZ_HEAD) + "</code>. 2 to 4 options; "
+                "correct is the letter of the right option.</p><p><button type=\"submit\">Suggest skills</button></p></form>")
+        return page("My own quiz", body, active="quiz")
+
+    def post_quiz(self, form):
+        text = (form.get("csv") or [""])[0]
+        rows = parse_quiz(text)
+        every = list_skills(self.db)
+        out = ['<h1>Check the skill for each question</h1><p class="lead">The first suggestion is selected. '
+               "It is only a guide: change any that are wrong. Nothing is saved until you confirm.</p>"
+               '<form method="post" action="/quiz/add">'
+               f'<input type="hidden" name="csv" value="{esc(text)}">'
+               '<label for="name">Quiz name</label><br><input type="text" id="name" name="name" value="my_quiz" '
+               'maxlength="20" required pattern="[A-Za-z0-9_\\-]{1,20}">']
+        for r, res in suggest(self.db, rows):
+            first = res.suggestions[0].skill_id if res.suggestions else ""
+            sugg = {s.skill_id for s in res.suggestions}
+            opts = ['<option value="">- pick a skill -</option>'] if not first else []
+            ordered = [s for s in every if s["id"] in sugg] + [s for s in every if s["id"] not in sugg]
+            for s in ordered:
+                mark = " (suggested)" if s["id"] in sugg else ""
+                sel = " selected" if s["id"] == first else ""
+                opts.append(f'<option value="{esc(s["id"])}"{sel}>{esc(s["id"])} {esc(s["name"])}{mark}</option>')
+            out.append(f'<fieldset><legend>{esc(r["id"])}: {esc(r["text"])}</legend>'
+                       f'<label for="skill_{esc(r["id"])}">Skill</label> '
+                       f'<select id="skill_{esc(r["id"])}" name="skill_{esc(r["id"])}" required>{"".join(opts)}</select>'
+                       + ("" if first else ' <span class="muted">No suggestion: please pick one.</span>') + "</fieldset>")
+        out.append('<p><button type="submit">Confirm and add this quiz</button></p></form>')
+        return page("Check skills", "".join(out), active="quiz")
+
+    def post_quiz_add(self, form):
+        rows = parse_quiz((form.get("csv") or [""])[0])
+        for r in rows:
+            r["skill_id"] = (form.get(f"skill_{r['id']}") or [""])[0].strip().upper()
+        cov = add_quiz(self.db, rows, (form.get("name") or [""])[0].strip())
+        names = {s["id"]: s["name"] for s in list_skills(self.db)}
+        body = (f"<h1>Quiz {esc(cov.name)} added</h1><pre style=\"white-space:pre-wrap\">{esc(format_coverage(cov, names))}</pre>"
+                '<p><a href="/enter">Enter answers</a> for these questions, then see the <a href="/">class view</a>.</p>')
+        return page("Quiz added", body, active="quiz")
+
+    def search_page(self, text):
+        out = ['<h1>Find a skill for my question</h1><p class="lead">Type a question from your own worksheet. '
+               "We suggest up to three skills; you decide which one fits.</p>"
+               f'<form method="get" action="/search"><label for="q">Your question</label><br>'
+               f'<input type="search" id="q" name="q" value="{esc(text)}" maxlength="200" placeholder="1/2 + 1/3"> '
+               '<button type="submit">Suggest skills</button></form>']
+        if text.strip():
+            r = search(self.db, text)
+            if r.suggestions:
+                items = "".join(f'<li><strong>{esc(s.skill_id)}</strong> {esc(s.name)} - '
+                                f'<a href="/skill/{esc(s.skill_id)}">This is the skill</a></li>' for s in r.suggestions)
+                out.append(f'<h2>Suggested skills</h2><p class="muted">Words used: {esc(" ".join(r.words))}</p><ul>{items}</ul>')
+            else:
+                items = "".join(f'<li><a href="/skill/{esc(s["id"])}">{esc(s["id"])} {esc(s["name"])}</a></li>' for s in r.all_skills)
+                out.append(f'<h2>No suggestion</h2><p>We could not match this question. Pick from the full skill list:</p><ul>{items}</ul>')
+        return page("Find a skill", "".join(out), active="search")
+
+    def skill(self, skill_id):
+        ctx = skill_context(self.db, skill_id)
+        if ctx is None:
+            return error_page("No such skill.", 404)
+        earlier = "".join(f"<li>{esc(p['id'])} {esc(p['name'])}</li>" for p in ctx.earlier) or "<li>None: this is a starting skill.</li>"
+        qs = "".join(f"<li><strong>{esc(q['id'])}</strong>: {esc(q['text'])}</li>" for q in ctx.questions)
+        body = (f"<h1>{esc(ctx.name)} ({esc(ctx.skill_id)})</h1>"
+                f"<h2>Earlier skills to check</h2><p class=\"muted\">If students get questions on this skill wrong, "
+                f"these come first (closest first).</p><ul>{earlier}</ul>"
+                f"<h2>Quiz questions in the pack for this skill</h2><ul>{qs}</ul>")
+        return page(ctx.name, body, active="search")
+
+    # ------------------------------------------------------------------ forms
+    def post_enter(self, form):
+        code = (form.get("student") or [""])[0].strip()
+        rows = [{"student_code": code, "question_id": k[2:], "label": v[0]}
+                for k, v in form.items() if k.startswith("q_") and v and v[0]]
+        if not rows:
+            return error_page("Pick at least one answer before saving.")
+        load_answers(self.db, rows, session=self.session)
+        return redirect(f"/student/{code}")
+
+    def post_import(self, form):
+        text = (form.get("csv") or [""])[0]
+        reader = csv.DictReader(io.StringIO(text))
+        if not {"student_code", "question_id", "label"} <= set(reader.fieldnames or []):
+            return error_page("The first line must be: student_code,question_id,label")
+        rows = [{k: (v or "").strip() for k, v in r.items() if k} for r in reader]
+        if not rows:
+            return error_page("No answer rows found.")
+        session = (form.get("session") or [""])[0].strip() or self.session
+        if not CLASS_NAME.match(session):
+            return error_page("A session name has 1-12 letters, digits, '-' or '_', for example retest.")
+        load_answers(self.db, rows, session=session)
+        return redirect("/" if session == self.session else f"/retest?after={session}")
+
+
+def make_server(db, host="127.0.0.1", port=8000, session="default"):
+    """Build the (single-threaded) server. Call serve_forever() on the thread that owns `db`."""
+    app = App(db, session)
+
+    class Handler(BaseHTTPRequestHandler):
+        def _send(self, r):
+            self.send_response(r.status)
+            for k, v in {**r.headers, "Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff",
+                         "Cache-Control": "no-store", "Content-Length": str(len(r.body))}.items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(r.body)
+
+        def do_GET(self):
+            u = urlparse(self.path)
+            self._send(app.handle("GET", u.path, parse_qs(u.query), {}, dict(self.headers)))
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length") or 0)
+            if length > MAX_BODY:
+                self._send(error_page("That is too much data for one form.", 413))
+                return
+            form = parse_qs(self.rfile.read(length).decode("utf-8", "replace"), keep_blank_values=True)
+            self._send(app.handle("POST", urlparse(self.path).path, {}, form, dict(self.headers)))
+
+        def log_message(self, fmt, *args):
+            pass
+
+    return HTTPServer((host, port), Handler)

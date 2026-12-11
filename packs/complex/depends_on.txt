@@ -1,0 +1,4 @@
+# Load these packs first
+fractions
+algebra
+trig

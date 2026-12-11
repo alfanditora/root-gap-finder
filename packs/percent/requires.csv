@@ -1,0 +1,8 @@
+skill_id,requires_id
+P01,F04
+P01,D02
+P02,P01
+P02,F12
+P03,F03
+P04,P03
+P04,F04

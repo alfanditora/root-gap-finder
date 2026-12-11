@@ -1,0 +1,59 @@
+Root Gap Finder vs the obvious method - 900 made-up students, 20 per planted root, seed 1
+Each student has one planted root gap. Higher is better on the first row, lower on the others.
+
+                                       Root Gap Finder    Most wrong answers
+planted root found                         243 (27.0%)           408 (45.3%)
+wrong root named                           587 (65.2%)           492 (54.7%)
+not sure yet / no root named                70 ( 7.8%)             0 ( 0.0%)
+planted root among the likely roots        597 (66.3%)   (ours only; extra roots allowed)
+
+Found per planted root (ours / most wrong answers), out of 20 each:
+  A01:   9 /  13
+  A02:   5 /  15
+  A03:   6 /  15
+  A04:   8 /   2
+  A05:   9 /  11
+  A06:   5 /  14
+  A07:   9 /  19
+  A08:   4 /  19
+  A09:   3 /  15
+  A10:   3 /  13
+  C01:   6 /  14
+  C02:   3 /  17
+  C03:   1 /  16
+  C04:   5 /  15
+  C05:   4 /  14
+  C06:   3 /  17
+  D01:   8 /   1
+  D02:   5 /   1
+  D03:   4 /   7
+  D04:   2 /  12
+  D05:   4 /   9
+  F01:   7 /   0
+  F02:   6 /   0
+  F03:   7 /   0
+  F04:   7 /   0
+  F05:   8 /   0
+  F06:   5 /   3
+  F07:   7 /  14
+  F08:   4 /  12
+  F09:   8 /   0
+  F10:   3 /   2
+  F11:   6 /  14
+  F12:  10 /   3
+  P01:   6 /  18
+  P02:   5 /  13
+  P03:  10 /   4
+  P04:   5 /   4
+  T01:   8 /   2
+  T02:   7 /   6
+  T03:   3 /   2
+  T04:   6 /  14
+  T05:   2 /   6
+  T06:   2 /   6
+  T07:   3 /  12
+  T08:   2 /  14
+
+Read this carefully: the students are made up, the test assumes our own skill map, and it does not prove
+results in a real classroom. 'Found' means the only likely root named was the planted one. 'Wrong root named'
+means at least one likely root was not the planted one. Settings were fixed before the first run, not tuned.

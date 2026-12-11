@@ -1,0 +1,8 @@
+id,hinders_skill_id,description,evidence_ref,evidence_status
+MP01,P01,Writes the numerator as the percent (3/4 = 3%),,
+MP02,D02,"Misreads the place value of the decimal digits when writing a percent (0.5 = 5%, 0.07 = 70%)",,
+MP03,P02,Gives the amount that is left instead of the percent part asked for (25% of 80 = 60),,
+MP04,P02,Divides the amount by the percent number (25% of 80 = 80 / 25),,
+MP05,P04,"Adds the same amount instead of multiplying (2 cups for 3 people -> 5 cups for 6 people)",,
+MP06,P03,Divides the wrong way round (gives cakes per cup instead of cups per cake),,
+MP07,P01,Joins the fraction's digits and adds a percent sign (3/4 = 34%),,

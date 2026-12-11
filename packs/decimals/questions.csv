@@ -1,0 +1,11 @@
+id,skill_id,text
+D01Q1,D01,"In 4 536, which digit is in the hundreds place?"
+D01Q2,D01,What is the value of the digit 7 in 3 072?
+D02Q1,D02,Write four tenths as a decimal.
+D02Q2,D02,"In 3.752, which place is the digit 5 in?"
+D03Q1,D03,Which is bigger: 0.25 or 0.4?
+D03Q2,D03,"Which is the smallest: 0.6, 0.45 or 0.075?"
+D04Q1,D04,0.5 + 0.25 = ?
+D04Q2,D04,2.4 + 1.35 = ?
+D05Q1,D05,Round 3.6 to the nearest whole number.
+D05Q2,D05,Round 7.45 to the nearest whole number.

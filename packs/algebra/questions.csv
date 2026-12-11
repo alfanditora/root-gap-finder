@@ -1,0 +1,31 @@
+id,skill_id,text
+A01Q1,A01,"If x = 4, what is 3x?"
+A01Q2,A01,"If x = 4, what is 2 + 3x?"
+A01Q3,A01,"If a = 2 and b = 5, what is ab?"
+A02Q1,A02,Simplify 3x + 2x.
+A02Q2,A02,Simplify 3x + 2.
+A02Q3,A02,Simplify 4x + 3y - x.
+A03Q1,A03,Expand 3(x + 2).
+A03Q2,A03,Expand -2(x - 3).
+A03Q3,A03,Which is equal to 5(2x - 1)?
+A04Q1,A04,5 - (-3) = ?
+A04Q2,A04,-4 + (-3) = ?
+A04Q3,A04,(-3) x (-4) = ?
+A05Q1,A05,x + 5 = 12. What is x?
+A05Q2,A05,2x + 6 = 10. What is x?
+A05Q3,A05,x / 3 = 7. What is x?
+A06Q1,A06,5x + 2 = 3x + 10. What is x?
+A06Q2,A06,2(x + 1) = x + 5. What is x?
+A06Q3,A06,x/2 + x/3 = 5. What is x?
+A07Q1,A07,Solve -2x < 6.
+A07Q2,A07,Solve x + 4 > 1.
+A07Q3,A07,Solve 3x - 2 >= 7.
+A08Q1,A08,"A line goes through (0, 1) and (2, 7). What is its slope?"
+A08Q2,A08,What is the slope of the line y = 3x + 2?
+A08Q3,A08,"A line goes through (1, 2) and (9, 8). What is its slope, in lowest terms?"
+A09Q1,A09,Solve x + y = 10 and x - y = 2.
+A09Q2,A09,Solve y = 2x and x + y = 9.
+A09Q3,A09,Solve 2x + y = 7 and x + y = 4.
+A10Q1,A10,Factor x^2 + 7x + 12.
+A10Q2,A10,Factor x^2 - 5x + 6.
+A10Q3,A10,Solve (x - 2)(x + 5) = 0.

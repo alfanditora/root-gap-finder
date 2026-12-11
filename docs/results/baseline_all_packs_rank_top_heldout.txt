@@ -1,0 +1,27 @@
+Do follow-up questions help? Root Gap Finder vs the obvious method, on made-up students.
+
+Full quiz (all 131 questions answered up front: nothing is left to ask) - roots ranked by evidence (--rank top)
+900 made-up students per seed, seeds: 4, 5. Budget = extra questions each method may ask (a cap).
+         Method                     Found   Wrong  Not sure  Accuracy when committing  Extra questions asked
+budget 0 Root Gap Finder            58.8%   32.6%      8.6%                     64.4%                   0.00
+         Most wrong answers         45.8%   54.2%         -                     45.8%                   0.00
+budget 1 Root Gap Finder            58.8%   32.6%      8.6%                     64.4%                   0.00
+         Most wrong answers         45.8%   54.2%         -                     45.8%                   0.00
+budget 2 Root Gap Finder            58.8%   32.6%      8.6%                     64.4%                   0.00
+         Most wrong answers         45.8%   54.2%         -                     45.8%                   0.00
+budget 3 Root Gap Finder            58.8%   32.6%      8.6%                     64.4%                   0.00
+         Most wrong answers         45.8%   54.2%         -                     45.8%                   0.00
+
+Short quiz (1 question per skill = 45 questions up front, the rest hidden) - roots ranked by evidence (--rank top)
+900 made-up students per seed, seeds: 4, 5. Budget = extra questions each method may ask (a cap).
+         Method                     Found   Wrong  Not sure  Accuracy when committing  Extra questions asked
+budget 0 Root Gap Finder             6.2%   13.3%     80.5%                     31.9%                   0.00
+         Most wrong answers         16.9%   83.0%         -                     16.9%                   0.00
+budget 1 Root Gap Finder            16.2%   20.1%     63.7%                     44.6%                   1.00
+         Most wrong answers         16.9%   83.0%         -                     16.9%                   1.00
+budget 2 Root Gap Finder            22.2%   24.0%     53.8%                     48.1%                   1.97
+         Most wrong answers         17.3%   82.6%         -                     17.3%                   2.00
+budget 3 Root Gap Finder            28.1%   29.2%     42.8%                     49.0%                   2.92
+         Most wrong answers         25.9%   74.0%         -                     25.9%                   2.99
+
+Read this carefully: the students are made up, the test assumes our own skill map, and it does not prove results in a real classroom. Rules for the extra questions were fixed before the first run and not tuned.

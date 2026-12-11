@@ -1,0 +1,29 @@
+class_name,student_code,profile,planted_roots,pair
+11A,11A01,one_root,A10,
+11A,11A02,cross_pack,F03,
+11A,11A03,one_root,T03,
+11A,11A04,two_roots,A03 T07,
+11A,11A05,pair,A05,Q1
+11A,11A06,one_root,A10,
+11A,11A07,cross_pack,A04,
+11A,11A08,pair,T03,Q1
+11A,11A09,slip_prone,,
+11A,11A10,pair,C01,Q2
+11A,11A11,one_root,A10,
+11A,11A12,pair,F10,Q3
+11A,11A13,missing,D04,
+11A,11A14,pair,A05,Q3
+11A,11A15,one_root,T04,
+11A,11A16,no_gap,,
+11A,11A17,no_gap,,
+11A,11A18,missing,A10,
+11A,11A19,no_gap,,
+11A,11A20,pair,A03,Q2
+11A,11A21,one_root,A07,
+11A,11A22,cross_pack,F06,
+11A,11A23,guesser,,
+11A,11A24,two_roots,A02 T08,
+11A,11A25,one_root,T03,
+11A,11A26,guesser,,
+11A,11A27,slip_prone,,
+11A,11A28,one_root,C02,

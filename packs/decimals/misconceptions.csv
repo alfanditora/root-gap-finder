@@ -1,0 +1,8 @@
+id,hinders_skill_id,description,evidence_ref,evidence_status
+MD01,D01,"Gives the digit itself instead of its value in that place (the 7 in 3 072 is 7, not 70)",,
+MD02,D02,Mixes up tenths and hundredths (four tenths = 0.04),,
+MD03,D02,Mixes up tenths and tens (four tenths = 40),,
+MD04,D03,Thinks the decimal with more digits is bigger (0.25 > 0.4),"Ni & Zhou (2005), Educational Psychologist 40(1) 27-52, https://doi.org/10.1207/s15326985ep4001_3",unverified
+MD05,D04,Adds the digits as whole numbers and ignores the decimal point (0.5 + 0.25 = 0.30),,
+MD06,D05,"Always rounds down, whatever the first decimal digit is (3.6 -> 3)",,
+MD07,D05,"Rounds twice, one digit at a time (7.45 -> 7.5 -> 8)",,

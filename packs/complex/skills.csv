@@ -1,0 +1,7 @@
+id,name_en,name_id,keywords,anchor_framework,anchor_code,anchor_text,anchor_status
+C01,The number i,,imaginary unit i squared square root negative,CCSS Math,N-CN.1,"There is a number i with i^2 = -1, and every complex number has the form a + bi.",verified
+C02,Add and multiply complex numbers,,complex add multiply expand,CCSS Math,N-CN.2,"Use i^2 = -1 and the usual properties of operations to add, subtract and multiply complex numbers.",verified
+C03,Conjugate and division,,conjugate divide quotient complex,CCSS Math,N-CN.3,(+) Find the conjugate of a complex number and use it to find quotients.,verified
+C04,Modulus of a complex number,,modulus absolute value size complex,CCSS Math,N-CN.3,(+) Use conjugates to find the modulus (size) of a complex number.,verified
+C05,Quadratics with complex solutions,,negative discriminant quadratic formula complex roots,CCSS Math,N-CN.7,Solve quadratic equations with real coefficients that have complex solutions.,verified
+C06,Polar form,,polar form modulus argument angle complex plane,CCSS Math,N-CN.4,(+) Write complex numbers in rectangular and polar form and explain why both name the same number.,verified

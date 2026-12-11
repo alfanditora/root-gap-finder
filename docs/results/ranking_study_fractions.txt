@@ -1,0 +1,33 @@
+Root-ranking study on data/fractions.rl: 240 made-up students per seed, full quiz, one planted root each.
+Choice rule, fixed before seeds 4-5 were run: highest 'found' on all six packs, seeds 1-3.
+
+Design seeds 1-3 (used to choose)
+Variant                                                  Found   Wrong  Not sure  Accuracy when committing
+current: every likely root (default, --rank all)         72.1%   21.9%      6.0%                     76.7%
+A1 top root only, ties by id (--rank top)  CHOSEN        82.2%   11.8%      6.0%                     87.4%
+A2 top, plus 2nd if >= 0.8 x top (--rank close)          80.8%   13.2%      6.0%                     86.0%
+A3 top, plus 2nd if >= 0.5 x top                         75.7%   18.3%      6.0%                     80.5%
+A4 top of ALL roots, only if it is likely                81.9%   11.4%      6.7%                     87.8%
+A5 A4, plus 2nd likely if >= 0.8 x top                   80.6%   12.8%      6.7%                     86.3%
+B1 likely needs evidence on >= 2 skills                  47.4%   12.1%     40.6%                     79.7%
+B2 likely needs >= 3 distinct wrong options              67.5%   12.9%     19.6%                     83.9%
+A1 + B2                                                  70.7%    9.7%     19.6%                     87.9%
+A4 + B2                                                  70.7%    9.4%     19.9%                     88.2%
+Most wrong answers (the simple method)                   74.6%   25.4%         -                     74.6%
+
+Held-out seeds 4-5 (looked at once, after the choice)
+Variant                                                  Found   Wrong  Not sure  Accuracy when committing
+current: every likely root (default, --rank all)         70.8%   24.2%      5.0%                     74.6%
+A1 top root only, ties by id (--rank top)  CHOSEN        83.8%   11.2%      5.0%                     88.2%
+A2 top, plus 2nd if >= 0.8 x top (--rank close)          81.7%   13.3%      5.0%                     86.0%
+A3 top, plus 2nd if >= 0.5 x top                         74.8%   20.2%      5.0%                     78.7%
+A4 top of ALL roots, only if it is likely                83.5%   11.0%      5.4%                     88.3%
+A5 A4, plus 2nd likely if >= 0.8 x top                   81.5%   13.1%      5.4%                     86.1%
+B1 likely needs evidence on >= 2 skills                  47.5%   13.8%     38.8%                     77.6%
+B2 likely needs >= 3 distinct wrong options              69.6%   14.4%     16.0%                     82.9%
+A1 + B2                                                  74.0%   10.0%     16.0%                     88.1%
+A4 + B2                                                  73.8%    9.8%     16.5%                     88.3%
+Most wrong answers (the simple method)                   75.0%   25.0%         -                     75.0%
+
+Made-up students; the generator makes every skill that needs the planted root mostly wrong, which is the
+evidence the ranking counts, so this test favours ranking. It does not prove results in a real classroom.

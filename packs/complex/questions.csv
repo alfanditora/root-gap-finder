@@ -1,0 +1,19 @@
+id,skill_id,text
+C01Q1,C01,i^2 = ?
+C01Q2,C01,The square root of -9 = ?
+C01Q3,C01,i^3 = ?
+C02Q1,C02,(3 + 2i) + (1 + 4i) = ?
+C02Q2,C02,(2 + i)(3 + i) = ?
+C02Q3,C02,3i x 4i = ?
+C03Q1,C03,What is the conjugate of 3 + 4i?
+C03Q2,C03,(2 + 3i)(2 - 3i) = ?
+C03Q3,C03,(5 + 5i) / (1 + 2i) = ?
+C04Q1,C04,|3 + 4i| = ?
+C04Q2,C04,|6 - 8i| = ?
+C04Q3,C04,|5i| = ?
+C05Q1,C05,Solve x^2 + 4 = 0.
+C05Q2,C05,Solve x^2 + 2x + 5 = 0.
+C05Q3,C05,Solve x^2 - 6x + 13 = 0.
+C06Q1,C06,"Write 1 + i in polar form r(cos t + i sin t), with t in radians."
+C06Q2,C06,"Write -1 + i in polar form r(cos t + i sin t), with t in radians."
+C06Q3,C06,Which number is 2(cos pi/2 + i sin pi/2)?

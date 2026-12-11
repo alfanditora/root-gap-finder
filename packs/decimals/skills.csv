@@ -1,0 +1,6 @@
+id,name_en,name_id,keywords,anchor_framework,anchor_code,anchor_text,anchor_status
+D01,Place value in whole numbers,Nilai tempat bilangan cacah,place value digit ones tens hundreds thousands nilai tempat,CCSS Math,4.NBT.1,"In a whole number, a digit is worth ten times what it is worth one place to the right.",verified
+D02,Tenths and hundredths,Persepuluhan dan perseratusan,decimal tenth hundredth place value point desimal persepuluhan perseratusan koma,CCSS Math,4.NF.6,"Write fractions with denominator 10 or 100 as decimals, e.g. 62/100 = 0.62.",verified
+D03,Compare decimals,Membandingkan desimal,compare bigger larger smaller greater less order decimal desimal banding lebih besar lebih kecil,CCSS Math,4.NF.7,Compare two decimals to hundredths by reasoning about their size.,verified
+D04,Add and subtract decimals,Menjumlah dan mengurang desimal,add subtract plus minus sum difference decimal desimal jumlah kurang tambah,CCSS Math,5.NBT.7,"Add, subtract, multiply and divide decimals to hundredths using place value.",verified
+D05,Round decimals to the nearest whole number,Membulatkan desimal ke bilangan bulat terdekat,round rounding nearest whole number decimal bulatkan pembulatan,CCSS Math,5.NBT.4,Use place value to round decimals to any place.,verified

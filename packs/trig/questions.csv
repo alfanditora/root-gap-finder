@@ -1,0 +1,25 @@
+id,skill_id,text
+T01Q1,T01,A right triangle has legs 3 and 4. How long is the hypotenuse?
+T01Q2,T01,A right triangle has hypotenuse 10 and one leg 6. How long is the other leg?
+T01Q3,T01,A right triangle has legs 5 and 12. How long is the hypotenuse?
+T02Q1,T02,"A triangle with sides 3, 4 and 5 is similar to a triangle whose shortest side is 6. How long is the longest side of the bigger triangle?"
+T02Q2,T02,Two triangles are similar. The small one has sides 4 and 6. The side that matches 4 is 10 on the big one. How long is the side that matches 6?
+T02Q3,T02,A 2 m pole casts a 3 m shadow. At the same time a tree casts a 12 m shadow. How tall is the tree?
+T03Q1,T03,"In a right triangle, the side opposite angle A is 3, the side next to A is 4 and the hypotenuse is 5. What is sin A?"
+T03Q2,T03,"In a right triangle, the side opposite angle A is 3, the side next to A is 4 and the hypotenuse is 5. What is cos A?"
+T03Q3,T03,"In a right triangle, the side opposite angle A is 3, the side next to A is 4 and the hypotenuse is 5. What is tan A?"
+T04Q1,T04,A right triangle has hypotenuse 10 and an angle of 30 degrees. The side opposite the 30 degree angle is x. Use sin 30 degrees = 0.5. What is x?
+T04Q2,T04,A right triangle has an angle of 60 degrees. The side next to it is 4 and the hypotenuse is x. Use cos 60 degrees = 0.5. What is x?
+T04Q3,T04,A 5 m ladder leans on a wall and reaches 4 m up the wall. How far is the foot of the ladder from the wall?
+T05Q1,T05,Write 60 degrees in radians.
+T05Q2,T05,Write pi/4 radians in degrees.
+T05Q3,T05,"Write 150 degrees in radians, in lowest terms."
+T06Q1,T06,"On the unit circle, the point at angle t has coordinates:"
+T06Q2,T06,What is cos 120 degrees?
+T06Q3,T06,"Which angle, in radians, gives the point (0, 1) on the unit circle?"
+T07Q1,T07,"For any angle t, sin^2 t + cos^2 t = ?"
+T07Q2,T07,Is sin(30 degrees + 60 degrees) equal to sin 30 degrees + sin 60 degrees?
+T07Q3,T07,Angle t is acute and sin t = 3/5. What is cos t?
+T08Q1,T08,Solve sin x = 1/2 for 0 <= x < 360 degrees.
+T08Q2,T08,Solve 2 cos x = 1 for 0 <= x <= 180 degrees.
+T08Q3,T08,Solve tan x = 1 for 0 <= x < pi (x in radians).

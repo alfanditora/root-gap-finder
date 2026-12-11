@@ -1,0 +1,21 @@
+{
+  "name": "rootgap-demo-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "screens": "node scripts/screens.mjs",
+    "data": "node scripts/extract-data.mjs",
+    "studio": "node scripts/extract-data.mjs && remotion studio src/index.ts",
+    "render": "node scripts/extract-data.mjs && remotion render src/index.ts RootGapDemo out/rootgap-demo.mp4 --codec h264 --x264-preset veryfast && python scripts/check_audio.py out/rootgap-demo.mp4",
+    "sound": "python scripts/make-ambient.py"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  }
+}

@@ -1,0 +1,5 @@
+id,name_en,name_id,keywords,anchor_framework,anchor_code,anchor_text,anchor_status
+P01,Write a fraction or decimal as a percent,Menyatakan pecahan atau desimal sebagai persen,percent per hundred fraction decimal write as persen perseratus,CCSS Math,6.RP.3c,Closest match: a percent is a rate per 100 (30% means 30/100).,verified
+P02,Percent of an amount,Persen dari suatu jumlah,percent of amount discount price persen dari diskon harga,CCSS Math,6.RP.3c,Find a percent of a quantity as a rate per 100; find the whole from a part and a percent.,verified
+P03,Unit ratio (how much for one),Rasio satuan,ratio rate unit each one per rasio satuan perbandingan,CCSS Math,6.RP.2,"Understand the unit rate a/b that goes with a ratio a:b, and use rate language.",verified
+P04,Proportion problems,Masalah proporsi,proportion scale map recipe ratio proporsi skala resep perbandingan senilai,CCSS Math,7.RP.2,Recognise and represent proportional relationships between quantities.,verified

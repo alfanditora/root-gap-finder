@@ -1,0 +1,9 @@
+id,name_en,name_id,keywords,anchor_framework,anchor_code,anchor_text,anchor_status
+T01,Pythagorean theorem,,pythagoras right triangle hypotenuse leg square root,CCSS Math,8.G.7,Use the Pythagorean Theorem to find unknown sides of right triangles.,verified
+T02,Ratio and similar triangles,,similar triangle scale factor ratio proportion,CCSS Math,G-SRT.5,Use congruence and similarity criteria for triangles to solve problems.,verified
+T03,"Right-triangle ratios (sin, cos, tan)",,sine cosine tangent opposite adjacent hypotenuse soh cah toa,CCSS Math,G-SRT.6,"By similarity, side ratios in a right triangle depend only on the angle; this defines sin, cos, tan.",verified
+T04,Solve right triangles,,missing side angle right triangle trigonometry,CCSS Math,G-SRT.8,Use trigonometric ratios and the Pythagorean Theorem to solve right triangles.,verified
+T05,Degrees and radians,,radian degree convert pi angle measure,CCSS Math,F-TF.1,Radian measure of an angle is the arc length it cuts off on the unit circle.,verified
+T06,The unit circle,,unit circle coordinates quadrant cos sin,CCSS Math,F-TF.2,The unit circle extends the trigonometric functions to all real numbers (angles in radians).,verified
+T07,Basic trigonometric identities,,identity sin squared cos squared pythagorean identity,CCSS Math,F-TF.8,Prove sin^2 + cos^2 = 1 and use it to find one ratio from another and the quadrant.,verified
+T08,Solve simple trigonometric equations,,solve trig equation solutions interval,CCSS Math,F-TF.7,(+) Use inverse functions to solve trigonometric equations that come from models.,verified

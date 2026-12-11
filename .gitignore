@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.egg-info/
+build/
+*.pyc
+.pytest_cache/
+# Real class data must never be committed. Only the made-up demo store is kept.
+*.rl
+!data/fractions.rl
+!data/classes.rl
+!data/eedi.rl
+my_class*.csv
+# Demo video: dependencies, render output and files made by scripts/extract-data.mjs
+video/node_modules/
+video/out/
+video/public/
+video/src/data.json
+# Local Claude Code settings (may hold personal paths or permissions)
+.claude/settings.local.json

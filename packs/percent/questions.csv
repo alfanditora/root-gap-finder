@@ -1,0 +1,14 @@
+id,skill_id,text
+P01Q1,P01,Write 0.25 as a percent.
+P01Q2,P01,Write 0.5 as a percent.
+P01Q3,P01,Write 0.07 as a percent.
+P01Q4,P01,Write 3/4 as a percent.
+P02Q1,P02,What is 25% of 80?
+P02Q2,P02,A shirt costs Rp100.000 and has a 10% discount. How much is the discount?
+P02Q3,P02,What is 50% of 36?
+P03Q1,P03,4 pencils cost Rp8.000. How much does 1 pencil cost?
+P03Q2,P03,6 cups of flour make 3 cakes. How many cups of flour for 1 cake?
+P03Q3,P03,A car goes 120 km in 2 hours at the same speed. How far does it go in 1 hour?
+P04Q1,P04,2 cups of rice feed 3 people. How many cups for 6 people?
+P04Q2,P04,A recipe uses 3 eggs for 12 cookies. How many eggs for 36 cookies?
+P04Q3,P04,"On a map, 1 cm stands for 5 km. How many km is 4 cm?"

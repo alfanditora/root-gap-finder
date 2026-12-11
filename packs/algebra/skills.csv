@@ -1,0 +1,11 @@
+id,name_en,name_id,keywords,anchor_framework,anchor_code,anchor_text,anchor_status
+A01,Variables and expressions,,variable expression evaluate substitute letter,CCSS Math,6.EE.2,"Write, read and evaluate expressions in which letters stand for numbers.",verified
+A02,Combine like terms,,like terms collect simplify expression,CCSS Math,6.EE.4,"Closest match: tell when two expressions are equivalent, e.g. y + y + y and 3y.",verified
+A03,Distributive property (expand brackets),,distributive expand brackets multiply out,CCSS Math,6.EE.3,"Use properties of operations, such as the distributive property, to write equivalent expressions.",verified
+A04,Negative numbers,,negative integer sign add subtract multiply,CCSS Math,7.NS.1,"Add and subtract positive and negative numbers, and show the sums on a number line.",verified
+A05,One- and two-step equations,,solve equation inverse operation one step two step,CCSS Math,7.EE.4a,Solve equations of the form px + q = r and p(x + q) = r.,verified
+A06,Equations with variables on both sides,,solve equation both sides collect,CCSS Math,8.EE.7b,"Solve linear equations with rational coefficients, expanding brackets and collecting like terms.",verified
+A07,Linear inequalities,,inequality greater less solve flip sign,CCSS Math,7.EE.4b,Solve inequalities of the form px + q > r or px + q < r and graph the solution set.,verified
+A08,Slope of a line,,slope gradient rate of change line y = mx + b,CCSS Math,8.F.4,"Find the rate of change and initial value of a linear function from points, a table or a graph.",verified
+A09,Systems of two linear equations,,simultaneous system two equations solve,CCSS Math,8.EE.8b,"Solve two linear equations in two variables algebraically, and estimate the solution by graphing.",verified
+A10,Factor simple quadratics,,factor quadratic zeros roots brackets,CCSS Math,A-SSE.3a,Factor a quadratic expression to find the zeros of the function it defines.,verified
